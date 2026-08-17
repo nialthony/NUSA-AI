@@ -2,6 +2,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { FileBarChart, Loader2, Printer, Sparkles } from "lucide-react";
 import { api, errText, rupiah } from "@/lib/api";
+import { useAuth } from "@/context/AuthContext";
 import { AdminLayout } from "@/components/AdminLayout";
 import { Empty, AiModeChip, Badge } from "@/components/Shared";
 
@@ -19,6 +20,7 @@ const SECTIONS = [
 ];
 
 export default function MonthlyReport() {
+  const { config } = useAuth();
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(false);
 
@@ -86,7 +88,7 @@ export default function MonthlyReport() {
                 <p className="flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-slate-400">
                   <FileBarChart className="h-3.5 w-3.5" /> Laporan Bulanan Komunitas
                 </p>
-                <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight">RT 09 / RW 04 · Desa Sukamaju</h2>
+                <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight">{config.community}{config.village ? ` · ${config.village}` : ""}</h2>
                 <p className="mt-1 text-sm text-slate-500">Periode {report.period}</p>
               </div>
               <AiModeChip provider={report.ai_provider} />

@@ -6,6 +6,8 @@ import hashlib
 import logging
 import uuid
 
+from config import COMMUNITY_NAME, VILLAGE_NAME
+
 logger = logging.getLogger(__name__)
 
 CATEGORIES = ["Infrastruktur", "Sampah", "Penerangan", "Drainase", "Keamanan", "Lingkungan", "Lainnya"]
@@ -72,14 +74,14 @@ def _mock_vision(image_bytes: bytes, hint: str | None, description: str) -> dict
     }
 
 
-VISION_PROMPT = """Kamu adalah mesin analisis laporan warga untuk aplikasi NUSA (RT 09 / RW 04, Desa Sukamaju).
+VISION_PROMPT = f"""Kamu adalah mesin analisis laporan warga untuk aplikasi NUSA ({COMMUNITY_NAME}, {VILLAGE_NAME}).
 Analisis foto masalah lingkungan warga ini dan balas HANYA JSON valid dengan skema:
-{"category": salah satu dari ["Infrastruktur","Sampah","Penerangan","Drainase","Keamanan","Lingkungan","Lainnya"],
+{{"category": salah satu dari ["Infrastruktur","Sampah","Penerangan","Drainase","Keamanan","Lingkungan","Lainnya"],
  "issue": "judul masalah singkat bahasa Indonesia",
  "severity": "HIGH" | "MEDIUM" | "LOW",
  "confidence": angka 0-1,
  "summary": "2-3 kalimat ringkasan profesional bahasa Indonesia",
- "recommended_action": "1-2 kalimat rekomendasi tindakan untuk pengurus RT"}"""
+ "recommended_action": "1-2 kalimat rekomendasi tindakan untuk pengurus RT"}}"""
 
 
 async def analyze_image(image_bytes: bytes, mime: str, hint: str | None, description: str) -> dict:
@@ -145,17 +147,17 @@ def _mock_answer(question: str, ctx: dict) -> dict:
                 "sources": ["Kegiatan Komunitas"], "provider": "mock"}
     if any(k in q for k in ["pulse", "skor", "turun", "naik", "kesehatan"]):
         b = ov["breakdown"]
-        answer = (f"Community Pulse RT 09 / RW 04 saat ini {ov['pulse']}/100 dengan status {ov['status']}.\n\n"
+        answer = (f"Community Pulse {COMMUNITY_NAME} saat ini {ov['pulse']}/100 dengan status {ov['status']}.\n\n"
                   f"Rincian: Infrastruktur {b['infrastructure']}, Keamanan {b['safety']}, Kebersihan {b['cleanliness']}, "
                   f"Keuangan {b['finance']}, Partisipasi {b['engagement']}.\n\n{ins[0]['title']} — {ins[0]['detail']}")
         return {"answer": answer, "sources": ["Analitik Komunitas", "Laporan Warga"], "provider": "mock"}
-    answer = (f"Ringkasan komunitas RT 09 / RW 04: Community Pulse {ov['pulse']}/100 ({ov['status']}), "
+    answer = (f"Ringkasan komunitas {COMMUNITY_NAME}: Community Pulse {ov['pulse']}/100 ({ov['status']}), "
               f"{ov['reports_open']} laporan belum selesai, {ov['urgent']} laporan mendesak, saldo kas {rupiah(ov['balance'])}.\n\n"
               f"Perhatian utama: {ins[0]['title']}. {ins[0]['detail']}\n\nRekomendasi: {ins[0]['action']}")
     return {"answer": answer, "sources": ["Laporan Warga", "Kas Warga", "Kegiatan Komunitas"], "provider": "mock"}
 
 
-CHAT_PROMPT = """Kamu adalah NUSA AI, asisten intelijen komunitas untuk RT 09 / RW 04 Desa Sukamaju, Indonesia.
+CHAT_PROMPT = f"""Kamu adalah NUSA AI, asisten intelijen komunitas untuk {COMMUNITY_NAME}, {VILLAGE_NAME}, Indonesia.
 Jawab SELALU dalam bahasa Indonesia yang profesional namun ramah, singkat (maksimal 180 kata), berbasis DATA JSON komunitas yang diberikan.
 Sebutkan angka konkret dari data. Akhiri dengan rekomendasi tindakan bila relevan. Jangan mengarang data yang tidak ada."""
 
@@ -186,7 +188,7 @@ async def monthly_report(ctx: dict) -> dict:
     rupiah = lambda v: "Rp " + f"{int(v):,}".replace(",", ".")
     cats = ", ".join(f"{c['name']} {c['percent']}%" for c in ra["by_category"][:4])
     base = {
-        "executive_summary": (f"Community Pulse RT 09 / RW 04 berada pada {ov['pulse']}/100 dengan status {ov['status']}. "
+        "executive_summary": (f"Community Pulse {COMMUNITY_NAME} berada pada {ov['pulse']}/100 dengan status {ov['status']}. "
                               f"Tercatat {ov['reports_total']} laporan warga, {ov['reports_resolved']} selesai dan {ov['reports_open']} "
                               f"belum ditangani. Saldo kas warga {rupiah(ov['balance'])} dengan skor transparansi {ov['transparency_score']}/100."),
         "community_overview": (f"Jumlah warga terdata {ov['residents']} jiwa dalam {ov['households']} kepala keluarga. "

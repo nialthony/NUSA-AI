@@ -1,14 +1,23 @@
 import axios from "axios";
 
-export const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+const backendUrl = (process.env.REACT_APP_BACKEND_URL || window.location.origin).replace(/\/$/, "");
+export const API = `${backendUrl}/api`;
 
-export const api = axios.create({ baseURL: API, withCredentials: true });
-
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("nusa_token");
-  if (token) config.headers.Authorization = `Bearer ${token}`;
-  return config;
+export const api = axios.create({
+  baseURL: API,
+  withCredentials: true,
+  timeout: 30000,
 });
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error?.response?.status === 401 && window.location.pathname !== "/login") {
+      window.dispatchEvent(new CustomEvent("nusa:session-expired"));
+    }
+    return Promise.reject(error);
+  },
+);
 
 export function errText(e) {
   const d = e?.response?.data?.detail;

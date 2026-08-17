@@ -76,7 +76,10 @@ RT_COORD = {"09": (-6.9168, 107.6188), "04": (-6.9205, 107.6142), "07": (-6.9142
 
 
 async def seed(db: AsyncSession):
-    demo_pw = hash_password(os.environ.get("DEMO_PASSWORD", "demo123"))
+    demo_password = os.environ.get("DEMO_PASSWORD")
+    if not demo_password or len(demo_password) < 12:
+        raise RuntimeError("DEMO_PASSWORD wajib diisi dan minimal 12 karakter saat seed demo diaktifkan")
+    demo_pw = hash_password(demo_password)
     accounts = [
         ("resident@nusa.demo", "Budi Santoso", "resident", "0812-3456-7890"),
         ("admin@nusa.demo", "Pak Hendra Gunawan", "admin", "0813-2211-9087"),

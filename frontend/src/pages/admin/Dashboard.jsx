@@ -3,10 +3,12 @@ import { Link } from "react-router-dom";
 import { Users, Home, FileText, TriangleAlert, ArrowRight, Sparkles } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, CartesianGrid } from "recharts";
 import { api, errText, rupiah, tanggal, bulanLabel } from "@/lib/api";
+import { useAuth } from "@/context/AuthContext";
 import { AdminLayout } from "@/components/AdminLayout";
 import { Stat, Skeleton, ErrorBox, PulseGauge, InsightCard, SectionTitle, StatusBadge, SeverityBadge } from "@/components/Shared";
 
 export default function AdminDashboard() {
+  const { config } = useAuth();
   const [ov, setOv] = useState(null);
   const [insights, setInsights] = useState([]);
   const [reports, setReports] = useState([]);
@@ -26,8 +28,8 @@ export default function AdminDashboard() {
       <div className="animate-rise flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[11px] uppercase tracking-[0.22em] text-emerald-700">NUSA Command Center</p>
-          <h1 className="mt-1.5 font-display text-3xl font-semibold tracking-tight md:text-4xl">RT 09 / RW 04</h1>
-          <p className="mt-1 text-sm text-slate-500">Desa Sukamaju · {new Date().toLocaleDateString("id-ID", { dateStyle: "long" })}</p>
+          <h1 className="mt-1.5 font-display text-3xl font-semibold tracking-tight md:text-4xl">{config.community}</h1>
+          <p className="mt-1 text-sm text-slate-500">{config.village} · {new Date().toLocaleDateString("id-ID", { dateStyle: "long" })}</p>
         </div>
         <Link data-testid="admin-monthly-cta" to="/admin/reports/monthly" className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-slate-800 active:scale-95">
           <Sparkles className="h-4 w-4 text-emerald-400" /> Laporan Bulanan AI

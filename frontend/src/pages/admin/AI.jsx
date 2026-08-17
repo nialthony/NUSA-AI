@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Megaphone, Plus, Loader2 } from "lucide-react";
 import { api, errText, tanggal } from "@/lib/api";
+import { useAuth } from "@/context/AuthContext";
 import { AdminLayout } from "@/components/AdminLayout";
 import { AskNusa } from "@/components/AskNusa";
 import { SectionTitle, InsightCard, Skeleton, Badge } from "@/components/Shared";
@@ -15,6 +16,7 @@ const SUGGESTIONS = [
 ];
 
 export default function AdminAI() {
+  const { config } = useAuth();
   const [insights, setInsights] = useState(null);
   const [ann, setAnn] = useState([]);
   const [form, setForm] = useState({ title: "", body: "", category: "Umum", pinned: false });
@@ -51,7 +53,7 @@ export default function AdminAI() {
       <h1 className="mt-1.5 font-display text-3xl font-semibold tracking-tight">NUSA AI</h1>
       <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-500">
         Tanyakan kondisi lingkungan, prioritas mingguan, atau kondisi kas. NUSA AI menjawab berdasarkan laporan warga,
-        transaksi kas, dan kegiatan komunitas RT 09 / RW 04.
+        transaksi kas, dan kegiatan komunitas {config.community}.
       </p>
 
       <div className="mt-7 grid gap-6 lg:grid-cols-5">

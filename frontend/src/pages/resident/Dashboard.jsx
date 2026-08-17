@@ -29,7 +29,7 @@ const greeting = () => {
 };
 
 export default function ResidentDashboard() {
-  const { user } = useAuth();
+  const { user, config } = useAuth();
   const [ov, setOv] = useState(null);
   const [ann, setAnn] = useState([]);
   const [err, setErr] = useState("");
@@ -75,7 +75,7 @@ export default function ResidentDashboard() {
       {err && <div className="mt-6"><ErrorBox message={err} onRetry={load} /></div>}
 
       <div className="mt-8">
-        <SectionTitle overline="Ringkasan Komunitas" title="RT 09 / RW 04" />
+        <SectionTitle overline="Ringkasan Komunitas" title={config.community} />
         {!ov ? (
           <div className="grid grid-cols-2 gap-3">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-24" />)}</div>
         ) : (

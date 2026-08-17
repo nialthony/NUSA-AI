@@ -7,7 +7,7 @@ import { ResidentLayout } from "@/components/ResidentLayout";
 import { Badge, AiModeChip } from "@/components/Shared";
 
 export default function Profile() {
-  const { user, logout } = useAuth();
+  const { user, config, logout } = useAuth();
   const navigate = useNavigate();
   const [reports, setReports] = useState([]);
   const [provider, setProvider] = useState("mock");
@@ -35,7 +35,7 @@ export default function Profile() {
         <div className="mt-6 space-y-3 text-sm text-slate-600">
           <p className="flex items-center gap-2"><Mail className="h-4 w-4 text-slate-400" /> {user?.email}</p>
           <p className="flex items-center gap-2"><Phone className="h-4 w-4 text-slate-400" /> {user?.phone || "Belum diisi"}</p>
-          <p className="flex items-center gap-2"><MapPin className="h-4 w-4 text-slate-400" /> RT 09 / RW 04, Desa Sukamaju</p>
+          <p className="flex items-center gap-2"><MapPin className="h-4 w-4 text-slate-400" /> {config.community}{config.village ? `, ${config.village}` : ""}</p>
         </div>
       </div>
 
@@ -54,7 +54,7 @@ export default function Profile() {
         <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
           <AiModeChip provider={provider} />
           <Badge className="bg-slate-100 text-slate-600">Database PostgreSQL</Badge>
-          <Badge className="bg-slate-100 text-slate-600">NUSA MVP 1.0</Badge>
+          <Badge className="bg-slate-100 text-slate-600">NUSA Production</Badge>
         </div>
       </div>
 

@@ -16,7 +16,7 @@ const NAV = [
 
 export function ResidentLayout({ children }) {
   const { pathname } = useLocation();
-  const { user, logout } = useAuth();
+  const { user, config, logout } = useAuth();
   const navigate = useNavigate();
   const [menu, setMenu] = useState(false);
   const [notif, setNotif] = useState({ unread: 0, items: [] });
@@ -48,7 +48,7 @@ export function ResidentLayout({ children }) {
             <NusaLogo className="h-8 w-8" />
             <div className="leading-tight">
               <p className="font-display text-sm font-semibold">NUSA</p>
-              <p className="text-[10px] text-slate-500">RT 09 / RW 04 · Desa Sukamaju</p>
+              <p className="text-[10px] text-slate-500">{config.community}{config.village ? ` · ${config.village}` : ""}</p>
             </div>
           </Link>
           <div className="flex items-center gap-1">

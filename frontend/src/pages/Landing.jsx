@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Camera, Sparkles, Activity, Wallet, FileBarChart, MessageSquareOff, FileSpreadsheet, ClipboardList, Check } from "lucide-react";
 import { api } from "@/lib/api";
+import { useAuth } from "@/context/AuthContext";
 import { NusaLogo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/Shared";
 
@@ -20,7 +21,8 @@ const PROBLEMS = [
 ];
 
 export default function Landing() {
-  const [stats, setStats] = useState({ residents: 1284, households: 382, open_reports: 27, pulse: 87 });
+  const { config } = useAuth();
+  const [stats, setStats] = useState({ residents: 0, households: 0, open_reports: 0, pulse: 0 });
 
   useEffect(() => {
     api.get("/public/stats").then(({ data }) => setStats(data)).catch(() => {});
@@ -59,7 +61,7 @@ export default function Landing() {
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
               <Link data-testid="hero-demo-btn" to="/login" className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 active:scale-95">
-                Jelajahi Demo <ArrowRight className="h-4 w-4" />
+                Masuk ke NUSA <ArrowRight className="h-4 w-4" />
               </Link>
               <a data-testid="hero-how-btn" href="#solusi" className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50">
                 Lihat Cara Kerja NUSA
@@ -76,7 +78,7 @@ export default function Landing() {
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <div>
                 <p className="text-[10px] uppercase tracking-[0.18em] text-slate-400">Community Pulse</p>
-                <p className="font-display text-sm font-semibold">RT 09 / RW 04 · Desa Sukamaju</p>
+                <p className="font-display text-sm font-semibold">{config.community}{config.village ? ` · ${config.village}` : ""}</p>
               </div>
               <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-emerald-700">Live</span>
             </div>
@@ -192,15 +194,15 @@ export default function Landing() {
             NUSA dimulai dari satu RT.
           </p>
           <Link data-testid="final-cta-btn" to="/login" className="mt-9 inline-flex items-center gap-2 rounded-full bg-emerald-500 px-6 py-3 text-sm font-semibold text-slate-900 transition-colors hover:bg-emerald-400 active:scale-95">
-            Coba Demo NUSA <ArrowRight className="h-4 w-4" />
+            Mulai menggunakan NUSA <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       </section>
 
       <footer className="border-t border-slate-200 bg-white py-8">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 text-xs text-slate-500 md:flex-row md:items-center md:justify-between">
-          <p>NUSA · AI Community Operating System · MVP Demo</p>
-          <p>RT 09 / RW 04 — Desa Sukamaju, Indonesia</p>
+          <p>NUSA · AI Community Operating System</p>
+          <p>{config.community}{config.village ? ` — ${config.village}` : ""}</p>
         </div>
       </footer>
     </div>

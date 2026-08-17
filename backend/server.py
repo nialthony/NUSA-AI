@@ -13,16 +13,33 @@ from fastapi import FastAPI, APIRouter, Depends, HTTPException, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, EmailStr
 from sqlalchemy import select, desc
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from db import Base, engine, get_db, SessionLocal
 from models import (User, Resident, Household, Report, ReportAIAnalysis, FinanceTransaction,
                     Announcement, Activity, AIConversation, ReportStatusEvent, Notification)
-from auth import hash_password, verify_password, create_access_token, get_current_user, require_roles
+from auth import (hash_password, verify_password, create_access_token, get_current_user,
+                  require_roles, set_auth_cookie, clear_auth_cookie)
 import analytics
 import ai_service
 import storage
+from config import (
+    COMMUNITY_NAME,
+    VILLAGE_NAME,
+    DEFAULT_RT,
+    DEFAULT_RW,
+    COMMUNITY_LAT,
+    COMMUNITY_LNG,
+    CORS_ORIGINS,
+    GOOGLE_ALLOWED_DOMAIN,
+    GOOGLE_CLIENT_ID,
+    GOOGLE_DEFAULT_ROLE,
+    SEED_DEMO_DATA,
+    STORAGE_BACKEND,
+    validate_startup_config,
+)
 from seed import seed, RT_COORD
 
 logging.basicConfig(level=logging.INFO)
@@ -38,6 +55,10 @@ MIME = {"jpg": "image/jpeg", "jpeg": "image/jpeg", "png": "image/png", "webp": "
 class LoginIn(BaseModel):
     email: EmailStr
     password: str
+
+
+class GoogleLoginIn(BaseModel):
+    credential: str = Field(min_length=20, max_length=10000)
 
 
 class UserOut(BaseModel):
@@ -105,8 +126,54 @@ async def login(payload: LoginIn, response: Response, db: AsyncSession = Depends
     if not user or not verify_password(payload.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Email atau kata sandi salah")
     token = create_access_token(user)
-    response.set_cookie("access_token", token, httponly=True, secure=True, samesite="none",
-                        max_age=604800, path="/")
+    set_auth_cookie(response, token)
+    return {"access_token": token, "user": user_out(user)}
+
+
+@api.post("/auth/google")
+async def google_login(payload: GoogleLoginIn, response: Response, db: AsyncSession = Depends(get_db)):
+    if not GOOGLE_CLIENT_ID:
+        raise HTTPException(status_code=503, detail="Google Login belum dikonfigurasi oleh administrator")
+    try:
+        from google.auth.transport import requests as google_requests
+        from google.oauth2 import id_token
+
+        claims = id_token.verify_oauth2_token(
+            payload.credential,
+            google_requests.Request(),
+            GOOGLE_CLIENT_ID,
+        )
+    except Exception:
+        raise HTTPException(status_code=401, detail="Token Google tidak valid atau sudah kedaluwarsa")
+
+    email = str(claims.get("email") or "").lower().strip()
+    if not email or claims.get("email_verified") is not True:
+        raise HTTPException(status_code=403, detail="Akun Google harus memiliki email terverifikasi")
+    if GOOGLE_ALLOWED_DOMAIN and email.rsplit("@", 1)[-1] != GOOGLE_ALLOWED_DOMAIN:
+        raise HTTPException(status_code=403, detail="Domain email ini tidak diizinkan")
+
+    user = (await db.execute(select(User).where(User.email == email))).scalar_one_or_none()
+    if user is None:
+        import secrets
+        user = User(
+            email=email,
+            password_hash=hash_password(secrets.token_urlsafe(48)),
+            name=str(claims.get("name") or email.split("@", 1)[0]).strip()[:120],
+            role=GOOGLE_DEFAULT_ROLE,
+            phone="",
+            avatar_url=str(claims.get("picture") or "")[:500],
+        )
+        db.add(user)
+        await db.flush()
+    else:
+        if claims.get("name"):
+            user.name = str(claims["name"]).strip()[:120]
+        if claims.get("picture"):
+            user.avatar_url = str(claims["picture"])[:500]
+    await db.commit()
+
+    token = create_access_token(user)
+    set_auth_cookie(response, token)
     return {"access_token": token, "user": user_out(user)}
 
 
@@ -116,14 +183,25 @@ async def me(user: User = Depends(get_current_user)):
 
 
 @api.post("/auth/logout")
-async def logout(response: Response, user: User = Depends(get_current_user)):
-    response.delete_cookie("access_token", path="/")
+async def logout(response: Response):
+    clear_auth_cookie(response)
     return {"ok": True}
 
 
+@api.get("/health")
+async def health(db: AsyncSession = Depends(get_db)):
+    try:
+        await db.execute(select(1))
+    except SQLAlchemyError:
+        raise HTTPException(status_code=503, detail="Database belum siap")
+    return {"status": "ok", "service": "nusa-api"}
+
+
 @api.get("/config")
-async def config():
-    return {"ai_provider": ai_service.provider_mode(), "community": "RT 09 / RW 04", "village": "Desa Sukamaju"}
+async def config_endpoint():
+    return {"ai_provider": ai_service.provider_mode(), "community": COMMUNITY_NAME,
+            "village": VILLAGE_NAME, "default_rt": DEFAULT_RT, "default_rw": DEFAULT_RW,
+            "google_login": bool(GOOGLE_CLIENT_ID), "google_client_id": GOOGLE_CLIENT_ID}
 
 
 # ---------- analytics ----------
@@ -223,9 +301,9 @@ async def create_report(payload: dict, db: AsyncSession = Depends(get_db), user:
     rt = str(payload.get("rt") or "09")
     rep = Report(title=title, description=(payload.get("description") or "")[:2000], category=category,
                  severity=severity, status="Terkirim", rt=rt, rw="04",
-                 location=payload.get("location") or f"RT {rt} / RW 04",
-                 lat=float(payload.get("lat") or RT_COORD.get(rt, RT_COORD["09"])[0]),
-                 lng=float(payload.get("lng") or RT_COORD.get(rt, RT_COORD["09"])[1]),
+                 location=payload.get("location") or f"RT {rt} / RW {DEFAULT_RW}",
+                 lat=float(payload.get("lat") or RT_COORD.get(rt, (COMMUNITY_LAT, COMMUNITY_LNG))[0]),
+                 lng=float(payload.get("lng") or RT_COORD.get(rt, (COMMUNITY_LAT, COMMUNITY_LNG))[1]),
                  image_path=payload.get("image_path") or "", reporter_id=user.id, reporter_name=user.name)
     db.add(rep)
     await db.flush()
@@ -317,7 +395,7 @@ async def read_notifications(db: AsyncSession = Depends(get_db), user: User = De
 
 
 @api.get("/files/{path:path}")
-async def get_file(path: str):
+async def get_file(path: str, user: User = Depends(get_current_user)):
     try:
         data, ct = storage.get_object(path)
     except Exception:
@@ -482,33 +560,33 @@ async def super_overview(db: AsyncSession = Depends(get_db), user: User = Depend
     users = (await db.execute(select(User))).scalars().all()
     convs = (await db.execute(select(AIConversation))).scalars().all()
     return {
-        "communities": [{"name": "RT 09 / RW 04", "village": "Desa Sukamaju", "status": "Aktif",
-                         "pulse": ov["pulse"], "residents": ov["residents"], "reports": ov["reports_total"]},
-                        {"name": "RT 03 / RW 02", "village": "Desa Sukamaju", "status": "Menunggu Aktivasi",
-                         "pulse": 0, "residents": 0, "reports": 0}],
+        "communities": [{"name": COMMUNITY_NAME, "village": VILLAGE_NAME, "status": "Aktif",
+                         "pulse": ov["pulse"], "residents": ov["residents"], "reports": ov["reports_total"]}],
         "users": [{"id": u.id, "email": u.email, "name": u.name, "role": u.role} for u in users],
         "ai_provider": ai_service.provider_mode(),
         "ai_queries": len([c for c in convs if c.role == "user"]),
-        "platform": {"database": "PostgreSQL", "storage": "Emergent Object Storage", "version": "MVP 1.0"},
+        "platform": {"database": "PostgreSQL", "storage": STORAGE_BACKEND, "version": "1.1.0"},
     }
 
 
 app.include_router(api)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=os.environ.get("CORS_ORIGINS", "*").split(","),
+    allow_origins=CORS_ORIGINS,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 
 @app.on_event("startup")
 async def startup():
+    validate_startup_config()
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
-    async with SessionLocal() as db:
-        await seed(db)
+    if SEED_DEMO_DATA:
+        async with SessionLocal() as db:
+            await seed(db)
     try:
         storage.init_storage()
         logger.info("Object storage siap")

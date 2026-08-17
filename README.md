@@ -44,7 +44,7 @@ flowchart LR
     R -->|role-aware routes| SA[Super-admin workspace]
 ```
 
-The browser application uses React Router for lazy-loaded public and protected routes. The API is mounted under `/api`, starts by creating the SQLAlchemy tables and seeding demonstration data when required, and supports CORS configuration through environment variables.
+The browser application uses React Router for lazy-loaded public and protected routes. The API is mounted under `/api`, creates missing SQLAlchemy tables on startup, and only seeds demonstration data when `SEED_DEMO_DATA=true` is explicitly enabled. CORS, authentication cookies, community identity, Google Login, AI, and storage are configured through environment variables.
 
 ## Technology stack
 
@@ -53,7 +53,7 @@ The browser application uses React Router for lazy-loaded public and protected r
 | Frontend | React 19, React Router, Tailwind CSS, CRACO, Axios, Recharts, Leaflet, and Radix-based UI components. [1] [2] |
 | Backend | FastAPI, SQLAlchemy async, `asyncpg`, Pydantic, and Uvicorn. [3] [4] |
 | Data | PostgreSQL 15+ with tables for users, households, residents, reports, report analysis, finance transactions, announcements, activities, metrics, conversations, report events, and notifications. [5] |
-| Authentication | JWT tokens with role checks for `resident`, `admin`, and `superadmin`. [6] |
+| Authentication | HttpOnly JWT cookies with role checks for `resident`, `admin`, and `superadmin`, plus optional Google Identity Services login. [6] [8] |
 | Storage and AI | Emergent integration proxy/object storage; optional external AI provider for vision analysis and textual summaries, with a deterministic mock fallback. |
 | Testing | Pytest with `pytest-xdist` for backend checks; the frontend provides the standard Create React App test and production-build scripts. [7] |
 
@@ -144,13 +144,15 @@ yarn install
 yarn start
 ```
 
-Open `http://localhost:3000` in a browser. The frontend uses `REACT_APP_BACKEND_URL` to construct its `/api` base URL.
+Open `http://localhost:3000` in a browser. The frontend uses `REACT_APP_BACKEND_URL` to construct its `/api` base URL. If you use Google Login locally, set `GOOGLE_CLIENT_ID` in `backend/.env` and add `http://localhost:3000` to the authorized JavaScript origins in Google Cloud Console.
 
 ## Environment configuration
 
 Never commit `.env` files or live secrets. Use unique local values for development and managed secret storage in deployed environments.
 
 ### Backend: `backend/.env`
+
+Copy `backend/.env.example` to `backend/.env`. The application refuses to start when required production values are missing or unsafe.
 
 ```dotenv
 # Required
@@ -160,17 +162,39 @@ JWT_SECRET=replace-with-a-long-random-development-secret
 # Development CORS; restrict to real origins in deployed environments
 CORS_ORIGINS=http://localhost:3000
 
-# Optional: AI. The app remains usable with AI_PROVIDER=mock.
+# Community identity
+COMMUNITY_NAME=RT 09 / RW 04
+VILLAGE_NAME=Desa Sukamaju
+DEFAULT_RT=09
+DEFAULT_RW=04
+
+# Cookie policy. Local HTTP: false/lax. Production HTTPS: true; use none only when frontend/API are on different sites.
+AUTH_COOKIE_SECURE=false
+AUTH_COOKIE_SAMESITE=lax
+
+# Google Login. This is a public OAuth client ID, not a secret.
+GOOGLE_CLIENT_ID=replace-with-google-web-client-id
+# Optional domain restriction, e.g. warga.example.id
+# GOOGLE_ALLOWED_DOMAIN=warga.example.id
+
+# AI. mock is usable without a key; external requires the managed key.
 AI_PROVIDER=mock
 # AI_PROVIDER=external
 # EMERGENT_LLM_KEY=replace-with-managed-secret
 # LLM_PROVIDER=gemini
 # LLM_MODEL=gemini-3-flash-preview
 
-# Optional: only changes the seeded demonstration password
-# DEMO_PASSWORD=change-me
+# Storage: emergent, s3, or local. Use s3 for durable self-hosted production storage.
+STORAGE_BACKEND=s3
+# S3_BUCKET=replace-with-bucket
+# AWS_ACCESS_KEY_ID=replace-with-access-key
+# AWS_SECRET_ACCESS_KEY=replace-with-secret
+# AWS_REGION=ap-southeast-1
+# S3_ENDPOINT_URL=https://your-s3-compatible-endpoint
 
-# Optional: set by the managed platform when object storage is used
+# Development only; leave false in production.
+SEED_DEMO_DATA=false
+# DEMO_PASSWORD=minimum-12-character-demo-password
 # INTEGRATION_PROXY_URL=https://your-integration-proxy.example
 ```
 
@@ -178,18 +202,30 @@ AI_PROVIDER=mock
 |---|---:|---|
 | `DATABASE_URL` | Yes | PostgreSQL async connection string consumed by SQLAlchemy. |
 | `JWT_SECRET` | Yes | Secret used to sign and verify access tokens. Generate a long random value for every environment. |
-| `CORS_ORIGINS` | Recommended | Comma-separated browser origins allowed to call the API. Defaults to `*` in code; use explicit values outside development. |
-| `AI_PROVIDER` | No | Use `mock` for deterministic local responses or `external` to enable an external AI provider. |
-| `EMERGENT_LLM_KEY` | Conditional | Required only when `AI_PROVIDER=external`. Store this only in managed secrets. |
+| `CORS_ORIGINS` | Yes | Comma-separated exact frontend origins; do not use `*` with credentials. |
+| `GOOGLE_CLIENT_ID` | Conditional | Google OAuth Web Client ID. Required for Google Login; safe to expose as frontend configuration. |
+| `AI_PROVIDER` | No | Use `mock` for deterministic responses or `external` to enable the managed AI provider. |
+| `EMERGENT_LLM_KEY` | Conditional | Required for `AI_PROVIDER=external` or `STORAGE_BACKEND=emergent`. Store only in managed secrets. |
 | `LLM_PROVIDER` / `LLM_MODEL` | No | Optional external AI provider and model overrides. |
-| `DEMO_PASSWORD` | No | Overrides the password used for seeded demo accounts. |
-| `INTEGRATION_PROXY_URL` | No | Optional managed integration and object-storage proxy endpoint. |
+| `STORAGE_BACKEND` | Yes | `s3` for durable object storage, `emergent` for the managed integration, or `local` for a mounted volume. |
+| `S3_BUCKET` and AWS variables | Conditional | Required when `STORAGE_BACKEND=s3`. Compatible with AWS S3 and S3-compatible providers. |
+| `SEED_DEMO_DATA` | No | Defaults to `false`; set to `true` only in isolated development and provide `DEMO_PASSWORD`. |
 
 ### Frontend: `frontend/.env`
 
+Copy `frontend/.env.example` to `frontend/.env`. The Google Client ID is public; do not place `JWT_SECRET`, database credentials, or AI/storage secrets here.
+
 ```dotenv
 REACT_APP_BACKEND_URL=http://localhost:8000
+# Optional; backend /api/config is used when this is blank.
+REACT_APP_GOOGLE_CLIENT_ID=
 ```
+
+## Google Login setup
+
+Create a **Web application OAuth client** in [Google Cloud Console](https://console.cloud.google.com/apis/credentials). Add the exact frontend origin to **Authorized JavaScript origins**, for example `http://localhost:3000` for local work and `https://app.example.id` for production. Copy the generated Client ID into `backend/.env` as `GOOGLE_CLIENT_ID`; optionally repeat it as `REACT_APP_GOOGLE_CLIENT_ID` in `frontend/.env`. No Google client secret is needed for this browser ID-token flow. The backend verifies the ID token audience and verified email before creating or linking a resident account.
+
+New Google accounts are provisioned as `resident`. Promote an account to `admin` or `superadmin` through a controlled database/admin workflow; never allow a role to be selected from the login form.
 
 ## Quality checks
 
@@ -204,7 +240,7 @@ Run the following checks before creating a pull request.
 
 ## Security and operational notes
 
-- **Do not use default or demonstration credentials in a deployed environment.** Set a strong `JWT_SECRET`, replace seeded test users, and restrict database access.
+- **Do not use default or demonstration credentials in a deployed environment.** Keep `SEED_DEMO_DATA=false`, set a strong `JWT_SECRET`, and provision real users through Google Login or an administrative onboarding workflow.
 - **Protect uploaded files.** Report images and financial receipts can contain personal or sensitive community information. Apply appropriate access controls and retention policies to the storage layer.
 - **Restrict CORS in production.** Replace development origins with the exact deployed frontend domain or domains.
 - **Use least-privilege AI and storage credentials.** Keep `EMERGENT_LLM_KEY` and platform keys outside the repository.
@@ -234,3 +270,4 @@ Use a focused branch for each change and keep user-facing copy in Bahasa Indones
 [5]: https://www.postgresql.org/docs/ "PostgreSQL documentation"
 [6]: https://jwt.io/introduction "JSON Web Token introduction"
 [7]: https://docs.pytest.org/ "pytest documentation"
+[8]: https://developers.google.com/identity/gsi/web/guides/overview "Google Identity Services overview"

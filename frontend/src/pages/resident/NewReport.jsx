@@ -1,14 +1,16 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Camera, Upload, Loader2, Sparkles, MapPin, X } from "lucide-react";
 import { api, errText, KATEGORI } from "@/lib/api";
+import { useAuth } from "@/context/AuthContext";
 import { ResidentLayout } from "@/components/ResidentLayout";
 import { SeverityBadge, Badge, AiModeChip } from "@/components/Shared";
 
 const RT_OPSI = ["09", "04", "07", "11"];
 
 export default function NewReport() {
+  const { config } = useAuth();
   const navigate = useNavigate();
   const fileRef = useRef(null);
   const [file, setFile] = useState(null);
@@ -19,6 +21,10 @@ export default function NewReport() {
   const [analysis, setAnalysis] = useState(null);
   const [analyzing, setAnalyzing] = useState(false);
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (config.default_rt) setRt(config.default_rt);
+  }, [config.default_rt]);
 
   const pick = (e) => {
     const f = e.target.files?.[0];
@@ -60,7 +66,7 @@ export default function NewReport() {
         category: analysis.category,
         severity: analysis.severity,
         rt,
-        location: `RT ${rt} / RW 04, Desa Sukamaju`,
+        location: `RT ${rt} / RW ${config.default_rw}, ${config.village}`,
         image_path: analysis.image_path || "",
         analysis,
       });
@@ -140,7 +146,7 @@ export default function NewReport() {
                 id="rt" data-testid="report-rt-select" value={rt} onChange={(e) => setRt(e.target.value)}
                 className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-400"
               >
-                {RT_OPSI.map((r) => <option key={r} value={r}>RT {r} / RW 04</option>)}
+                {RT_OPSI.map((r) => <option key={r} value={r}>RT {r} / RW {config.default_rw}</option>)}
               </select>
             </div>
           </div>
@@ -190,7 +196,7 @@ export default function NewReport() {
                 <p className="mt-1 text-sm leading-relaxed text-emerald-900">{analysis.recommended_action}</p>
               </div>
               <Badge className="bg-slate-100 text-slate-600">
-                <MapPin className="mr-1 h-3 w-3" /> RT {rt} / RW 04 · Desa Sukamaju
+                <MapPin className="mr-1 h-3 w-3" /> RT {rt} · {config.community} · {config.village}
               </Badge>
               <div className="flex flex-wrap gap-2 pt-1">
                 <button
