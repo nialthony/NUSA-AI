@@ -1,0 +1,67 @@
+name: Deploy GitHub Pages
+
+# Static frontend only. GitHub Pages cannot run the FastAPI backend:
+# deploy the backend separately (Render/Railway/VPS/docker-compose) and set
+# the repository variable REACT_APP_BACKEND_URL to its public URL
+# (Settings > Secrets and variables > Actions > Variables), then re-run.
+# Without it the site still loads, but shows an honest "backend belum
+# terhubung" state and login/data stay inactive.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "frontend/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: yarn
+          cache-dependency-path: frontend/yarn.lock
+      - name: Enable Yarn Classic
+        run: corepack enable && corepack prepare yarn@1.22.22 --activate
+      - name: Install (frozen lockfile)
+        run: yarn install --frozen-lockfile --non-interactive
+      - name: Production build for project subpath
+        env:
+          CI: "true"
+          # Project site lives under /<repo-name>/; using the repository
+          # name keeps this correct if the repo is renamed (e.g. tombol-rt09).
+          PUBLIC_URL: /${{ github.event.repository.name }}
+          REACT_APP_BACKEND_URL: ${{ vars.REACT_APP_BACKEND_URL }}
+          REACT_APP_GOOGLE_CLIENT_ID: ${{ vars.REACT_APP_GOOGLE_CLIENT_ID }}
+        run: yarn build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/build
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
