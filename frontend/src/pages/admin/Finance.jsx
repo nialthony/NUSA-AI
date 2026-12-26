@@ -192,7 +192,7 @@ export default function AdminFinance() {
               </div>
             </div>
             <div>
-              <SectionTitle overline="Wawasan Keuangan" title="Tanya NUSA" />
+              <SectionTitle overline="Wawasan Keuangan" title="Tanya TOMBOL RT09" />
               <AskNusa compact suggestions={["Mengapa pengeluaran naik bulan ini?", "Berapa total pengeluaran infrastruktur?", "Bagaimana kondisi transparansi kas?"]} />
             </div>
           </div>

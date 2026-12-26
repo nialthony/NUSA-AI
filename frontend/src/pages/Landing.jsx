@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Camera, Sparkles, Activity, Wallet, FileBarChart, MessageSquareOff, FileSpreadsheet, ClipboardList, Check } from "lucide-react";
-import { api } from "@/lib/api";
+import { api, BACKEND_CONFIGURED } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { NusaLogo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/Shared";
 
 const FEATURES = [
   { icon: Camera, title: "Smart Report", desc: "Warga memotret masalah, AI langsung mengklasifikasi kategori, tingkat urgensi, dan rekomendasi tindakan." },
-  { icon: Sparkles, title: "NUSA AI", desc: "Asisten intelijen komunitas yang menjawab pertanyaan pengurus dan warga berbasis data RT sendiri." },
+  { icon: Sparkles, title: "TOMBOL RT09 AI", desc: "Asisten intelijen komunitas yang menjawab pertanyaan pengurus dan warga berbasis data RT sendiri." },
   { icon: Activity, title: "Community Pulse", desc: "Satu skor kesehatan lingkungan dari infrastruktur, keamanan, kebersihan, keuangan, dan partisipasi." },
   { icon: Wallet, title: "Kas Warga Transparan", desc: "Setiap pemasukan dan pengeluaran tercatat, dapat dilihat warga, lengkap dengan skor transparansi." },
   { icon: FileBarChart, title: "Laporan Bulanan AI", desc: "Laporan pengurus RT tersusun otomatis dalam hitungan detik, siap dicetak untuk rapat warga." },
@@ -22,10 +22,10 @@ const PROBLEMS = [
 
 export default function Landing() {
   const { config } = useAuth();
-  const [stats, setStats] = useState({ residents: 0, households: 0, open_reports: 0, pulse: 0 });
+  const [stats, setStats] = useState(null);
 
   useEffect(() => {
-    api.get("/public/stats").then(({ data }) => setStats(data)).catch(() => {});
+    api.get("/public/stats").then(({ data }) => setStats(data)).catch(() => setStats(null));
   }, []);
 
   return (
@@ -34,7 +34,7 @@ export default function Landing() {
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5">
           <Link to="/" data-testid="landing-logo" className="flex items-center gap-2.5">
             <NusaLogo className="h-9 w-9" />
-            <span className="font-display text-base font-semibold tracking-tight">NUSA</span>
+            <span className="font-display text-base font-semibold tracking-tight">TOMBOL RT09</span>
           </Link>
           <nav className="flex items-center gap-2 md:gap-5">
             <Link data-testid="landing-about-link" to="/about" className="hidden text-sm font-medium text-slate-600 transition-colors hover:text-slate-900 md:block">Tentang</Link>
@@ -53,7 +53,7 @@ export default function Landing() {
             <p className="text-[11px] uppercase tracking-[0.22em] text-emerald-700">AI Community Operating System</p>
             <h1 className="mt-4 font-display text-4xl font-semibold leading-none tracking-tight sm:text-5xl lg:text-6xl">
               Lingkungan Anda punya data.
-              <span className="block text-emerald-700">NUSA mengubahnya jadi intelijen.</span>
+              <span className="block text-emerald-700">TOMBOL RT09 mengubahnya jadi intelijen.</span>
             </h1>
             <p className="mt-6 max-w-xl text-base leading-relaxed text-slate-600">
               Platform manajemen komunitas untuk RT/RW Indonesia. Laporan warga, data penduduk, dan kas lingkungan
@@ -61,12 +61,17 @@ export default function Landing() {
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
               <Link data-testid="hero-demo-btn" to="/login" className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 active:scale-95">
-                Masuk ke NUSA <ArrowRight className="h-4 w-4" />
+                Masuk ke TOMBOL RT09 <ArrowRight className="h-4 w-4" />
               </Link>
               <a data-testid="hero-how-btn" href="#solusi" className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50">
-                Lihat Cara Kerja NUSA
+                Lihat Cara Kerja TOMBOL RT09
               </a>
             </div>
+            {!BACKEND_CONFIGURED && (
+              <p data-testid="backend-offline-note" className="mt-6 max-w-xl rounded-lg bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-800">
+                Situs statis: backend belum terhubung, jadi angka di halaman ini contoh tampilan dan login belum aktif.
+              </p>
+            )}
             <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-500">
               {["Tanpa instalasi", "Berjalan di ponsel warga", "Siap dipakai satu RT hari ini"].map((t) => (
                 <span key={t} className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-emerald-600" /> {t}</span>
@@ -80,10 +85,10 @@ export default function Landing() {
                 <p className="text-[10px] uppercase tracking-[0.18em] text-slate-400">Community Pulse</p>
                 <p className="font-display text-sm font-semibold">{config.community}{config.village ? ` · ${config.village}` : ""}</p>
               </div>
-              <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-emerald-700">Live</span>
+              <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-emerald-700">{stats ? "Live" : "Contoh tampilan"}</span>
             </div>
             <div className="flex items-end gap-4 py-5">
-              <p className="font-display text-6xl font-semibold leading-none tracking-tight">{stats.pulse}</p>
+              <p className="font-display text-6xl font-semibold leading-none tracking-tight">{stats ? stats.pulse : "—"}</p>
               <div className="flex-1">
                 <div className="flex h-24 items-end gap-1.5">
                   {[62, 70, 66, 78, 74, 82, 79, 87].map((h, i) => (
@@ -98,7 +103,7 @@ export default function Landing() {
               </div>
             </div>
             <div className="grid grid-cols-3 gap-3 border-t border-slate-200 pt-4">
-              {[["Laporan Terbuka", stats.open_reports], ["Warga", stats.residents.toLocaleString("id-ID")], ["KK", stats.households]].map(([l, v]) => (
+              {[["Laporan Terbuka", stats ? stats.open_reports : "—"], ["Warga", stats ? stats.residents.toLocaleString("id-ID") : "—"], ["KK", stats ? stats.households : "—"]].map(([l, v]) => (
                 <div key={l}>
                   <p className="text-[10px] uppercase tracking-wider text-slate-400">{l}</p>
                   <p className="font-display text-lg font-semibold">{v}</p>
@@ -107,7 +112,7 @@ export default function Landing() {
             </div>
             <div className="mt-4 rounded-lg bg-slate-900 p-4 text-white">
               <p className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.18em] text-emerald-300">
-                <Sparkles className="h-3 w-3" /> Wawasan NUSA
+                <Sparkles className="h-3 w-3" /> Wawasan TOMBOL RT09
               </p>
               <p className="mt-2 text-sm leading-relaxed">
                 Laporan drainase di RT 04 meningkat. Prioritaskan inspeksi saluran dalam 7 hari ke depan.
@@ -137,7 +142,7 @@ export default function Landing() {
 
       <section id="solusi" className="border-b border-slate-200 py-20">
         <div className="mx-auto max-w-6xl px-5">
-          <p className="text-[11px] uppercase tracking-[0.2em] text-emerald-700">Solusi NUSA</p>
+          <p className="text-[11px] uppercase tracking-[0.2em] text-emerald-700">Solusi TOMBOL RT09</p>
           <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight md:text-4xl">Laporkan → Pahami → Prioritaskan → Tindak</h2>
           <div className="mt-12 grid gap-4 md:grid-cols-4">
             {[
@@ -176,8 +181,8 @@ export default function Landing() {
 
       <section className="border-b border-slate-200 py-20">
         <div className="mx-auto grid max-w-6xl gap-6 px-5 sm:grid-cols-2 lg:grid-cols-4">
-          {[["Warga Terdata", stats.residents.toLocaleString("id-ID")], ["Kepala Keluarga", stats.households],
-            ["Laporan Terbuka", stats.open_reports], ["Community Pulse", stats.pulse]].map(([l, v], i) => (
+          {[["Warga Terdata", stats ? stats.residents.toLocaleString("id-ID") : "—"], ["Kepala Keluarga", stats ? stats.households : "—"],
+            ["Laporan Terbuka", stats ? stats.open_reports : "—"], ["Community Pulse", stats ? stats.pulse : "—"]].map(([l, v], i) => (
             <div key={l} data-testid={`impact-${i}`} className="animate-rise nusa-card p-7" style={{ animationDelay: `${i * 70}ms` }}>
               <p className="font-display text-4xl font-semibold tracking-tight">{v}</p>
               <p className="mt-2 text-sm text-slate-500">{l}</p>
@@ -191,17 +196,17 @@ export default function Landing() {
           <h2 className="font-display text-3xl font-semibold tracking-tight md:text-5xl">Mulai dari satu lingkungan.</h2>
           <p className="mt-5 text-base leading-relaxed text-slate-300">
             Indonesia tidak butuh satu chatbot lagi. Indonesia butuh intelijen di level komunitas.
-            NUSA dimulai dari satu RT.
+            TOMBOL RT09 dimulai dari satu RT.
           </p>
           <Link data-testid="final-cta-btn" to="/login" className="mt-9 inline-flex items-center gap-2 rounded-full bg-emerald-500 px-6 py-3 text-sm font-semibold text-slate-900 transition-colors hover:bg-emerald-400 active:scale-95">
-            Mulai menggunakan NUSA <ArrowRight className="h-4 w-4" />
+            Mulai menggunakan TOMBOL RT09 <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       </section>
 
       <footer className="border-t border-slate-200 bg-white py-8">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 text-xs text-slate-500 md:flex-row md:items-center md:justify-between">
-          <p>NUSA · AI Community Operating System</p>
+          <p>TOMBOL RT09 · AI Community Operating System</p>
           <p>{config.community}{config.village ? ` — ${config.village}` : ""}</p>
         </div>
       </footer>

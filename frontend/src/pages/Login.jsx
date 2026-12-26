@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { ArrowLeft, Chrome, Loader2, Mail, ShieldCheck } from "lucide-react";
 import { useAuth, homeFor } from "@/context/AuthContext";
-import { api, errText } from "@/lib/api";
+import { api, errText, BACKEND_CONFIGURED, BACKEND_OFFLINE_MESSAGE } from "@/lib/api";
 import { NusaLogo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/Shared";
 
@@ -101,7 +101,7 @@ export default function Login() {
       <div className="hidden flex-col justify-between bg-slate-900 p-12 text-white lg:flex">
         <Link to="/" data-testid="login-logo" className="flex items-center gap-2.5">
           <NusaLogo className="h-10 w-10" />
-          <span className="font-display text-lg font-semibold tracking-tight">NUSA</span>
+          <span className="font-display text-lg font-semibold tracking-tight">TOMBOL RT09</span>
         </Link>
         <div>
           <p className="text-[11px] uppercase tracking-[0.22em] text-emerald-300">AI Community Operating System</p>
@@ -123,8 +123,11 @@ export default function Login() {
           <ThemeToggle />
         </div>
         <div className="mx-auto w-full max-w-md">
-          <h2 className="font-display text-3xl font-semibold tracking-tight">Masuk ke NUSA</h2>
+          <h2 className="font-display text-3xl font-semibold tracking-tight">Masuk ke TOMBOL RT09</h2>
           <p className="mt-2 text-sm text-slate-500">Gunakan akun komunitas Anda atau masuk dengan Google.</p>
+          {!BACKEND_CONFIGURED && (
+            <p data-testid="login-backend-offline" role="alert" className="mt-4 rounded-lg bg-amber-50 px-3 py-2.5 text-sm leading-relaxed text-amber-800">{BACKEND_OFFLINE_MESSAGE}</p>
+          )}
 
           {googleClientId && (
             <div className="mt-7">

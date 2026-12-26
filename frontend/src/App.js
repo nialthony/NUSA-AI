@@ -56,7 +56,7 @@ export default function App() {
     <div className="App">
       <ThemeProvider>
         <AuthProvider>
-        <BrowserRouter>
+        <BrowserRouter basename={process.env.PUBLIC_URL || undefined}>
           <Toaster position="top-center" richColors />
           <Suspense fallback={<Loading />}>
             <Routes>

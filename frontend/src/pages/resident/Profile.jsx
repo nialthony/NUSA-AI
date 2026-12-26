@@ -54,7 +54,7 @@ export default function Profile() {
         <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
           <AiModeChip provider={provider} />
           <Badge className="bg-slate-100 text-slate-600">Database PostgreSQL</Badge>
-          <Badge className="bg-slate-100 text-slate-600">NUSA Production</Badge>
+          <Badge className="bg-slate-100 text-slate-600">TOMBOL RT09 Production</Badge>
         </div>
       </div>
 
@@ -63,7 +63,7 @@ export default function Profile() {
         onClick={() => { logout(); navigate("/login"); }}
         className="mt-6 flex w-full items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
       >
-        <LogOut className="h-4 w-4" /> Keluar dari NUSA
+        <LogOut className="h-4 w-4" /> Keluar dari TOMBOL RT09
       </button>
     </ResidentLayout>
   );

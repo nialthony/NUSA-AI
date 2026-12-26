@@ -87,7 +87,7 @@ export default function NewReport() {
         <p className="text-[11px] uppercase tracking-[0.2em] text-emerald-700">Smart Report</p>
         <h1 className="mt-1.5 font-display text-2xl font-semibold tracking-tight">Laporkan Masalah</h1>
         <p className="mt-1.5 text-sm leading-relaxed text-slate-500">
-          Ambil foto masalah di lingkungan Anda. NUSA AI akan menentukan kategori, tingkat urgensi, dan rekomendasi tindakan.
+          Ambil foto masalah di lingkungan Anda. TOMBOL RT09 AI akan menentukan kategori, tingkat urgensi, dan rekomendasi tindakan.
         </p>
       </div>
 
@@ -158,7 +158,7 @@ export default function NewReport() {
             className="flex w-full items-center justify-center gap-2 rounded-full bg-slate-900 px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-slate-800 active:scale-95 disabled:opacity-50"
           >
             {analyzing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4 text-emerald-400" />}
-            {analyzing ? "AI sedang menganalisis foto..." : "Analisis dengan NUSA AI"}
+            {analyzing ? "AI sedang menganalisis foto..." : "Analisis dengan TOMBOL RT09 AI"}
           </button>
         )}
 
@@ -223,7 +223,7 @@ export default function NewReport() {
         )}
 
         <p className="flex items-center gap-1.5 pb-2 text-xs text-slate-400">
-          <Upload className="h-3.5 w-3.5" /> Foto disimpan aman di penyimpanan objek NUSA, bukan di peramban Anda.
+          <Upload className="h-3.5 w-3.5" /> Foto disimpan aman di penyimpanan objek TOMBOL RT09, bukan di peramban Anda.
         </p>
       </div>
     </ResidentLayout>

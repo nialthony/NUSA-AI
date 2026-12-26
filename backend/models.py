@@ -93,7 +93,7 @@ class ReportStatusEvent(Base):
     from_status: Mapped[str] = mapped_column(String, default="")
     to_status: Mapped[str] = mapped_column(String)
     note: Mapped[str] = mapped_column(Text, default="")
-    changed_by: Mapped[str] = mapped_column(String, default="Sistem NUSA")
+    changed_by: Mapped[str] = mapped_column(String, default="Sistem TOMBOL RT09")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     report: Mapped["Report"] = relationship(back_populates="events")
 

@@ -80,7 +80,7 @@ export const ErrorBox = ({ message, onRetry }) => (
 
 export const AiModeChip = ({ provider }) => (
   <Badge testId="ai-mode-chip" className={provider === "external" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}>
-    <Sparkles className="mr-1 h-3 w-3" /> {provider === "external" ? "NUSA AI Aktif" : "AI Demo Mode"}
+    <Sparkles className="mr-1 h-3 w-3" /> {provider === "external" ? "TOMBOL RT09 AI Aktif" : "AI Demo Mode"}
   </Badge>
 );
 

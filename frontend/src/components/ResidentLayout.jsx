@@ -47,7 +47,7 @@ export function ResidentLayout({ children }) {
           <Link to="/resident" data-testid="resident-logo" className="flex items-center gap-2">
             <NusaLogo className="h-8 w-8" />
             <div className="leading-tight">
-              <p className="font-display text-sm font-semibold">NUSA</p>
+              <p className="font-display text-sm font-semibold">TOMBOL RT09</p>
               <p className="text-[10px] text-slate-500">{config.community}{config.village ? ` · ${config.village}` : ""}</p>
             </div>
           </Link>

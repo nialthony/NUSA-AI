@@ -70,11 +70,11 @@ async def lifespan(_app: FastAPI):
         logger.info("Object storage siap")
     except Exception as e:
         logger.warning(f"Storage init gagal: {e}")
-    logger.info(f"NUSA siap. AI provider: {ai_service.provider_mode()}")
+    logger.info(f"TOMBOL RT09 siap. AI provider: {ai_service.provider_mode()}")
     yield
 
 
-app = FastAPI(title="NUSA API", lifespan=lifespan)
+app = FastAPI(title="TOMBOL RT09 API", lifespan=lifespan)
 api = APIRouter(prefix="/api")
 
 MIME = {"jpg": "image/jpeg", "jpeg": "image/jpeg", "png": "image/png", "webp": "image/webp"}
@@ -574,8 +574,8 @@ async def create_report(payload: ReportIn, db: AsyncSession = Depends(get_db),
     db.add(rep)
     await db.flush()
     db.add(ReportStatusEvent(report_id=rep.id, from_status="", to_status="Terkirim",
-                             note="Laporan diterima sistem NUSA dan menunggu peninjauan pengurus.",
-                             changed_by="Sistem NUSA"))
+                             note="Laporan diterima sistem TOMBOL RT09 dan menunggu peninjauan pengurus.",
+                             changed_by="Sistem TOMBOL RT09"))
     # Blok analysis mentah dari client TIDAK pernah disimpan; hanya token
     # bertanda tangan server dari /reports/analyze yang diakui.
     a = verify_analysis(payload.analysis_token, user.id, image_path)

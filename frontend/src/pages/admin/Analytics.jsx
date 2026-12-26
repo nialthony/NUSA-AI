@@ -117,7 +117,7 @@ export default function AdminAnalytics() {
           <div className="mt-6"><ReportMap /></div>
 
           <div className="mt-8">
-            <SectionTitle overline="Wawasan NUSA" title="Analisis Otomatis" />
+            <SectionTitle overline="Wawasan TOMBOL RT09" title="Analisis Otomatis" />
             <div className="grid gap-4 md:grid-cols-2">
               {insights.map((ins, i) => <InsightCard key={i} insight={ins} index={i} />)}
             </div>

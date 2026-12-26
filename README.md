@@ -1,8 +1,8 @@
-# NUSA-AI
+# TOMBOL RT09
 
-> **NUSA — AI Community Operating System** is a mobile-first web application for Indonesian RT/RW communities. It brings together resident reports, neighbourhood finances, announcements, activities, and AI-assisted community insights in one role-based workspace.
+> **TOMBOL RT09 — AI Community Operating System** is a mobile-first web application for Indonesian RT/RW communities. It brings together resident reports, neighbourhood finances, announcements, activities, and AI-assisted community insights in one role-based workspace.
 
-NUSA-AI supports three user roles: **residents** report local issues and follow their status; **community administrators** triage reports, manage finances, publish community updates, and review analytics; and **super administrators** monitor platform-level activity. The product interface uses Bahasa Indonesia microcopy and is designed to work well on mobile devices.
+TOMBOL RT09 supports three user roles: **residents** report local issues and follow their status; **community administrators** triage reports, manage finances, publish community updates, and review analytics; and **super administrators** monitor platform-level activity. The product interface uses Bahasa Indonesia microcopy and is designed to work well on mobile devices.
 
 ## Contents
 
@@ -12,6 +12,7 @@ NUSA-AI supports three user roles: **residents** report local issues and follow 
 - [Repository layout](#repository-layout)
 - [Prerequisites](#prerequisites)
 - [Local development](#local-development)
+- [Deploy frontend ke GitHub Pages](#deploy-frontend-ke-github-pages)
 - [Environment configuration](#environment-configuration)
 - [Quality checks](#quality-checks)
 - [Security and operational notes](#security-and-operational-notes)
@@ -20,14 +21,14 @@ NUSA-AI supports three user roles: **residents** report local issues and follow 
 
 ## Key capabilities
 
-| Area | What NUSA-AI provides |
+| Area | What TOMBOL RT09 provides |
 |---|---|
 | **Resident portal** | Dashboard, issue submission with image upload, report-status history, finance visibility, announcements, activities, and profile management. |
 | **Smart reporting** | Residents can attach a photo to a report. The application can use AI to suggest the category, severity, issue summary, and recommended action. |
 | **Admin command centre** | Community administrators can manage reports, update their status, work with resident and household data, record transactions, upload receipt evidence, and publish announcements. |
 | **Community insights** | Analytics for report categories, severity, monthly trends, per-RT performance, report hotspots, and the Community Pulse score. |
 | **Financial transparency** | Income and expense records, balance calculations, charts, and receipt evidence visible according to each role’s permissions. |
-| **Ask NUSA** | A conversational interface for questions about community information and operational data. |
+| **Ask TOMBOL RT09** | A conversational interface for questions about community information and operational data. |
 | **Monthly report** | An AI-assisted community summary with a print-friendly view. |
 | **Role-based access** | Separate resident, admin, and super-admin routes backed by JWT authentication. |
 
@@ -60,7 +61,7 @@ The browser application uses React Router for lazy-loaded public and protected r
 ## Repository layout
 
 ```text
-NUSA-AI/
+NUSA-AI/  # nama repo saat ini; produknya TOMBOL RT09
 ├── backend/
 │   ├── server.py            # FastAPI application and API routes
 │   ├── auth.py              # JWT creation, authentication, and role checks
@@ -77,7 +78,7 @@ NUSA-AI/
 │   └── tests/               # Backend test suites
 ├── frontend/
 │   ├── src/pages/           # Public, resident, admin, and super-admin pages
-│   ├── src/components/      # Layouts, maps, timeline, Ask NUSA, shared UI
+│   ├── src/components/      # Layouts, maps, timeline, Ask TOMBOL RT09, shared UI
 │   ├── src/context/         # Authentication and theme state
 │   ├── src/lib/api.js       # Axios API client
 │   ├── package.json         # Frontend scripts and dependencies
@@ -91,7 +92,7 @@ NUSA-AI/
 
 ## Prerequisites
 
-Install the following before running NUSA-AI.
+Install the following before running TOMBOL RT09.
 
 | Requirement | Suggested version | Purpose |
 |---|---:|---|
@@ -176,6 +177,28 @@ Env wajib production: `JWT_SECRET` kuat, `CORS_ORIGINS` origin frontend asli,
 + `AI_API_KEY` bila AI eksternal dipakai, dan storage `s3` (atau volume
 persisten untuk `local`). `REACT_APP_BACKEND_URL` adalah build-time arg
 frontend: ubah nilainya berarti rebuild image frontend.
+
+## Deploy frontend ke GitHub Pages
+
+GitHub Pages hanya melayani file statis, backend FastAPI **tidak** ikut jalan di sana.
+Workflow `.github/workflows/pages.yml` membuild frontend (Yarn frozen lockfile) dengan
+`PUBLIC_URL=/<nama-repo>` lalu deploy lewat GitHub Actions, sehingga situs proyek tampil di
+`https://<owner>.github.io/<nama-repo>/` dan refresh rute dalam (mis. `/login`) ditangani
+`frontend/public/404.html`.
+
+Langkah mengaktifkan:
+
+1. Pastikan `.github/workflows/pages.yml` ada di `main`.
+2. Repo **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+3. (Opsional, untuk data live) Deploy backend terpisah (Render/Railway/VPS/`docker-compose.yml`),
+   set `CORS_ORIGINS=https://<owner>.github.io` di backend, lalu set repository variable
+   `REACT_APP_BACKEND_URL` ke URL publik backend (Settings → Secrets and variables → Actions →
+   Variables) dan jalankan ulang workflow. Cookie login lintas origin butuh HTTPS di kedua sisi.
+4. Tanpa `REACT_APP_BACKEND_URL`, situs tetap tampil sebagai halaman statis dengan status
+   "backend belum terhubung": angka contoh ditandai apa adanya dan login/data belum aktif.
+
+Catatan plan: Pages dari repo **private** butuh GitHub Pro/Team/Enterprise; di GitHub Free
+repo harus publik. Situs Pages sendiri selalu publik di internet walau repo-nya private.
 
 ## CI
 

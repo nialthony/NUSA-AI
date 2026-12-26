@@ -69,7 +69,7 @@ ANNOUNCEMENTS = [
     ("Rapat Warga Bulanan", "Rapat warga bulanan akan dilaksanakan Sabtu pukul 19.30 di balai RT 09 membahas laporan kas dan program bulan depan.", "Rapat", False),
     ("Persiapan 17 Agustus", "Panitia peringatan HUT RI membuka pendaftaran lomba untuk anak dan dewasa. Pendaftaran melalui pengurus RT hingga akhir bulan.", "Kegiatan", True),
     ("Jadwal Baru Pengangkutan Sampah", "Mulai pekan depan pengangkutan sampah dilakukan setiap Senin, Rabu, dan Jumat pagi.", "Pengumuman", False),
-    ("Pembayaran Iuran Warga", "Iuran warga bulan ini dapat dibayarkan kepada bendahara RT atau melalui transfer. Bukti pembayaran akan dicatat di sistem NUSA.", "Keuangan", False),
+    ("Pembayaran Iuran Warga", "Iuran warga bulan ini dapat dibayarkan kepada bendahara RT atau melalui transfer. Bukti pembayaran akan dicatat di sistem TOMBOL RT09.", "Keuangan", False),
 ]
 
 
@@ -84,7 +84,7 @@ async def seed(db: AsyncSession):
     accounts = [
         ("resident@nusa.demo", "Budi Santoso", "resident", "0812-3456-7890"),
         ("admin@nusa.demo", "Pak Hendra Gunawan", "admin", "0813-2211-9087"),
-        ("superadmin@nusa.demo", "Pengelola NUSA", "superadmin", "0811-9000-1234"),
+        ("superadmin@nusa.demo", "Pengelola TOMBOL RT09", "superadmin", "0811-9000-1234"),
     ]
     for email, name, role, phone in accounts:
         u = (await db.execute(select(User).where(User.email == email))).scalar_one_or_none()
@@ -148,14 +148,14 @@ async def seed(db: AsyncSession):
                                 provider="mock", created_at=created))
         flow = ["Terkirim", "Ditinjau", "Ditangani", "Selesai"]
         steps = flow[: flow.index(status) + 1] if status in flow else ["Terkirim"]
-        notes = {"Terkirim": "Laporan diterima sistem NUSA dan menunggu peninjauan pengurus.",
+        notes = {"Terkirim": "Laporan diterima sistem TOMBOL RT09 dan menunggu peninjauan pengurus.",
                  "Ditinjau": "Pengurus RT meninjau laporan dan memverifikasi kondisi lapangan.",
                  "Ditangani": "Perbaikan sedang dikerjakan oleh petugas lingkungan.",
                  "Selesai": "Masalah telah diselesaikan dan dikonfirmasi pengurus RT."}
         prev = ""
         for si, st in enumerate(steps):
             db.add(ReportStatusEvent(report_id=rep.id, from_status=prev, to_status=st, note=notes[st],
-                                     changed_by="Sistem NUSA" if si == 0 else "Pak Hendra Gunawan",
+                                     changed_by="Sistem TOMBOL RT09" if si == 0 else "Pak Hendra Gunawan",
                                      created_at=created + timedelta(days=si * 2)))
             prev = st
         if rep.reporter_id and len(steps) > 1:

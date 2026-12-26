@@ -48,7 +48,7 @@ export default function ResidentCommunity() {
           </div>
 
           <div className="mt-8">
-            <SectionTitle overline="Wawasan NUSA" title="Apa yang perlu diperhatikan" />
+            <SectionTitle overline="Wawasan TOMBOL RT09" title="Apa yang perlu diperhatikan" />
             <div className="space-y-3">
               {state.insights.slice(0, 3).map((ins, i) => <InsightCard key={i} insight={ins} index={i} />)}
             </div>

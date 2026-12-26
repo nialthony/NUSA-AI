@@ -11,7 +11,7 @@ const NAV = [
   { to: "/admin/residents", label: "Data Warga", icon: Users, id: "residents" },
   { to: "/admin/finance", label: "Kas Warga", icon: Wallet, id: "finance" },
   { to: "/admin/analytics", label: "Analitik", icon: ChartBar, id: "analytics" },
-  { to: "/admin/ai", label: "NUSA AI", icon: Sparkles, id: "ai" },
+  { to: "/admin/ai", label: "TOMBOL RT09 AI", icon: Sparkles, id: "ai" },
   { to: "/admin/reports/monthly", label: "Laporan Bulanan", icon: FileBarChart, id: "monthly" },
 ];
 
@@ -48,7 +48,7 @@ export function AdminLayout({ children }) {
         <Link to="/admin" data-testid="admin-logo" className="mb-8 flex items-center gap-2.5">
           <NusaLogo className="h-10 w-10" />
           <div className="leading-tight">
-            <p className="font-display text-base font-semibold tracking-tight">NUSA</p>
+            <p className="font-display text-base font-semibold tracking-tight">TOMBOL RT09</p>
             <p className="text-[10px] uppercase tracking-[0.16em] text-slate-400">Command Center</p>
           </div>
         </Link>
@@ -73,7 +73,7 @@ export function AdminLayout({ children }) {
 
       <header className="sticky top-0 z-40 flex items-center justify-between border-b border-slate-200 bg-white/80 px-4 py-3 backdrop-blur-xl lg:hidden">
         <span className="flex items-center gap-2 font-display font-semibold">
-          <NusaLogo className="h-7 w-7" /> NUSA Admin
+          <NusaLogo className="h-7 w-7" /> TOMBOL RT09 Admin
         </span>
         <div className="flex items-center gap-2">
           <ThemeToggle className="h-8 w-8" />

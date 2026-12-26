@@ -70,7 +70,7 @@ export default function ResidentFinance() {
           </div>
 
           <div className="mt-8">
-            <SectionTitle overline="Wawasan NUSA" title="Tanya soal kas warga" />
+            <SectionTitle overline="Wawasan TOMBOL RT09" title="Tanya soal kas warga" />
             <AskNusa compact suggestions={["Mengapa pengeluaran naik bulan ini?", "Berapa saldo kas warga sekarang?", "Pengeluaran terbesar untuk apa?"]} />
           </div>
         </>

@@ -38,7 +38,7 @@ export default function SuperAdmin() {
           <div className="flex items-center gap-2.5">
             <NusaLogo className="h-9 w-9" />
             <div className="leading-tight">
-              <p className="font-display text-sm font-semibold">NUSA Platform</p>
+              <p className="font-display text-sm font-semibold">TOMBOL RT09 Platform</p>
               <p className="text-[10px] uppercase tracking-[0.16em] text-slate-400">Super Admin</p>
             </div>
           </div>
@@ -57,7 +57,7 @@ export default function SuperAdmin() {
 
       <main className="mx-auto max-w-6xl px-5 py-10">
         <p className="text-[11px] uppercase tracking-[0.22em] text-emerald-700">Kontrol Platform</p>
-        <h1 className="mt-1.5 font-display text-3xl font-semibold tracking-tight md:text-4xl">Pengelolaan NUSA</h1>
+        <h1 className="mt-1.5 font-display text-3xl font-semibold tracking-tight md:text-4xl">Pengelolaan TOMBOL RT09</h1>
 
         {err && <div className="mt-6"><ErrorBox message={err} onRetry={load} /></div>}
 

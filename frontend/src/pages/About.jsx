@@ -17,23 +17,23 @@ export default function About() {
         </div>
       </header>
       <main className="mx-auto max-w-3xl px-5 py-16">
-        <p className="text-[11px] uppercase tracking-[0.22em] text-emerald-700">Tentang NUSA</p>
+        <p className="text-[11px] uppercase tracking-[0.22em] text-emerald-700">Tentang TOMBOL RT09</p>
         <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight sm:text-5xl">
           Intelijen komunitas untuk lingkungan Indonesia
         </h1>
         <div className="mt-10 space-y-8 text-base leading-relaxed text-slate-700">
           <p>
-            NUSA adalah sistem operasi komunitas berbasis AI untuk RT/RW di Indonesia. Kami percaya keputusan terbaik
+            TOMBOL RT09 adalah sistem operasi komunitas berbasis AI untuk RT/RW di Indonesia. Kami percaya keputusan terbaik
             di tingkat lingkungan lahir dari data yang rapi: laporan warga, kondisi infrastruktur, kas lingkungan,
             data penduduk, dan partisipasi kegiatan.
           </p>
           <div className="nusa-card p-7">
-            <h2 className="font-display text-xl font-semibold">Bagaimana NUSA bekerja</h2>
+            <h2 className="font-display text-xl font-semibold">Bagaimana TOMBOL RT09 bekerja</h2>
             <ol className="mt-4 space-y-3 text-sm">
               {[
                 "Warga melaporkan masalah lewat foto dari ponsel.",
                 "AI mengklasifikasi kategori, tingkat keparahan, dan menyusun rekomendasi.",
-                "Pengurus RT melihat prioritas melalui Community Pulse dan Wawasan NUSA.",
+                "Pengurus RT melihat prioritas melalui Community Pulse dan Wawasan TOMBOL RT09.",
                 "Kas warga tercatat transparan dan dapat diaudit siapa pun.",
                 "Laporan bulanan pengurus tersusun otomatis untuk rapat warga.",
               ].map((t, i) => (
@@ -46,7 +46,7 @@ export default function About() {
           <div className="nusa-card p-7">
             <h2 className="font-display text-xl font-semibold">Community Pulse</h2>
             <p className="mt-3 text-sm leading-relaxed">
-              Community Pulse adalah metrik utama NUSA, dihitung transparan dari lima komponen: kesehatan
+              Community Pulse adalah metrik utama TOMBOL RT09, dihitung transparan dari lima komponen: kesehatan
               infrastruktur, keamanan, kebersihan, transparansi keuangan, dan partisipasi warga. Setiap komponen
               dinormalisasi ke skala 0–100, lalu dirata-ratakan. Skor berubah otomatis mengikuti data laporan,
               transaksi kas, dan kegiatan komunitas.
@@ -55,7 +55,7 @@ export default function About() {
           <div className="nusa-card p-7">
             <h2 className="font-display text-xl font-semibold">Privasi & Kemandirian</h2>
             <p className="mt-3 text-sm leading-relaxed">
-              NUSA dirancang dengan abstraksi penyedia AI. Bila kunci AI eksternal tidak tersedia, aplikasi tetap
+              TOMBOL RT09 dirancang dengan abstraksi penyedia AI. Bila kunci AI eksternal tidak tersedia, aplikasi tetap
               berjalan penuh menggunakan mesin analisis lokal berbasis data komunitas (mode <em>AI Demo</em>).
               Kunci API tidak pernah disimpan di sisi peramban.
             </p>

@@ -1,7 +1,13 @@
 import axios from "axios";
 
-const backendUrl = (process.env.REACT_APP_BACKEND_URL || window.location.origin).replace(/\/$/, "");
+const configuredBackend = (process.env.REACT_APP_BACKEND_URL || "").replace(/\/$/, "");
+// GitHub Pages only serves static files: without REACT_APP_BACKEND_URL there is
+// no API behind this origin, so say so plainly instead of calling /api on Pages.
+export const BACKEND_CONFIGURED = Boolean(configuredBackend) || !window.location.hostname.endsWith(".github.io");
+const backendUrl = configuredBackend || window.location.origin;
 export const API = `${backendUrl}/api`;
+export const BACKEND_OFFLINE_MESSAGE =
+  "Backend TOMBOL RT09 belum terhubung ke situs ini. Halaman ini hanya tampilan statis; login dan data warga aktif setelah backend dideploy terpisah.";
 
 export const api = axios.create({
   baseURL: API,
@@ -9,10 +15,15 @@ export const api = axios.create({
   timeout: 30000,
 });
 
+api.interceptors.request.use((config) => {
+  if (!BACKEND_CONFIGURED) return Promise.reject(new Error(BACKEND_OFFLINE_MESSAGE));
+  return config;
+});
+
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error?.response?.status === 401 && window.location.pathname !== "/login") {
+    if (error?.response?.status === 401 && !window.location.pathname.endsWith("/login")) {
       window.dispatchEvent(new CustomEvent("nusa:session-expired"));
     }
     return Promise.reject(error);

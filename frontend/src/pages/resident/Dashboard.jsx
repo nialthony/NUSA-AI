@@ -49,7 +49,7 @@ export default function ResidentDashboard() {
         <h1 className="font-display text-2xl font-semibold tracking-tight">
           {greeting()}, {user?.name?.split(" ")[0]} 👋
         </h1>
-        <p className="mt-1 text-sm text-slate-500">Ada yang bisa NUSA bantu hari ini?</p>
+        <p className="mt-1 text-sm text-slate-500">Ada yang bisa TOMBOL RT09 bantu hari ini?</p>
       </div>
 
       <div className="mt-6">

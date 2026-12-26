@@ -27,7 +27,7 @@ export default function AdminDashboard() {
     <AdminLayout>
       <div className="animate-rise flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.22em] text-emerald-700">NUSA Command Center</p>
+          <p className="text-[11px] uppercase tracking-[0.22em] text-emerald-700">TOMBOL RT09 Command Center</p>
           <h1 className="mt-1.5 font-display text-3xl font-semibold tracking-tight md:text-4xl">{config.community}</h1>
           <p className="mt-1 text-sm text-slate-500">{config.village} · {new Date().toLocaleDateString("id-ID", { dateStyle: "long" })}</p>
         </div>
@@ -92,8 +92,8 @@ export default function AdminDashboard() {
           </div>
 
           <div className="mt-8">
-            <SectionTitle overline="Wawasan NUSA" title="NUSA AI Insights" right={
-              <Link data-testid="admin-ai-link" to="/admin/ai" className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700">Tanya NUSA <ArrowRight className="h-3 w-3" /></Link>
+            <SectionTitle overline="Wawasan TOMBOL RT09" title="TOMBOL RT09 AI Insights" right={
+              <Link data-testid="admin-ai-link" to="/admin/ai" className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700">Tanya TOMBOL RT09 <ArrowRight className="h-3 w-3" /></Link>
             } />
             <div className="grid gap-4 md:grid-cols-2">
               {insights.map((ins, i) => <InsightCard key={i} insight={ins} index={i} />)}

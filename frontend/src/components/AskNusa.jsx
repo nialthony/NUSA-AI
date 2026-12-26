@@ -43,7 +43,7 @@ export function AskNusa({ suggestions = [], compact = false, initialQuestion = "
             <Sparkles className="h-4 w-4 text-emerald-600" />
           </span>
           <div className="leading-tight">
-            <p className="font-display text-sm font-semibold">NUSA AI</p>
+            <p className="font-display text-sm font-semibold">TOMBOL RT09 AI</p>
             <p className="text-[11px] text-slate-500">Asisten intelijen komunitas Anda</p>
           </div>
         </div>
@@ -53,7 +53,7 @@ export function AskNusa({ suggestions = [], compact = false, initialQuestion = "
       <div className={`space-y-4 overflow-y-auto px-5 py-5 ${compact ? "max-h-[340px]" : "max-h-[460px]"}`}>
         {messages.length === 0 && (
           <p className="text-sm leading-relaxed text-slate-500">
-            Tanyakan apa pun tentang kondisi lingkungan, laporan warga, atau kas RT. NUSA AI menjawab berdasarkan data komunitas Anda.
+            Tanyakan apa pun tentang kondisi lingkungan, laporan warga, atau kas RT. TOMBOL RT09 AI menjawab berdasarkan data komunitas Anda.
           </p>
         )}
         {messages.map((m, i) => (
@@ -80,7 +80,7 @@ export function AskNusa({ suggestions = [], compact = false, initialQuestion = "
         ))}
         {loading && (
           <p data-testid="ai-loading" className="flex items-center gap-2 text-sm text-slate-400">
-            <Loader2 className="h-4 w-4 animate-spin" /> NUSA AI sedang menganalisis data komunitas...
+            <Loader2 className="h-4 w-4 animate-spin" /> TOMBOL RT09 AI sedang menganalisis data komunitas...
           </p>
         )}
         <div ref={endRef} />
@@ -109,8 +109,8 @@ export function AskNusa({ suggestions = [], compact = false, initialQuestion = "
           data-testid="ai-input"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Tanya NUSA apa saja..."
-          aria-label="Pertanyaan untuk NUSA AI"
+          placeholder="Tanya TOMBOL RT09 apa saja..."
+          aria-label="Pertanyaan untuk TOMBOL RT09 AI"
           className="flex-1 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100"
         />
         <button

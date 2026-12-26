@@ -74,9 +74,9 @@ export default function AdminAI() {
   return (
     <AdminLayout>
       <p className="text-[11px] uppercase tracking-[0.22em] text-emerald-700">Asisten Intelijen Komunitas</p>
-      <h1 className="mt-1.5 font-display text-3xl font-semibold tracking-tight">NUSA AI</h1>
+      <h1 className="mt-1.5 font-display text-3xl font-semibold tracking-tight">TOMBOL RT09 AI</h1>
       <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-500">
-        Tanyakan kondisi lingkungan, prioritas mingguan, atau kondisi kas. NUSA AI menjawab berdasarkan laporan warga,
+        Tanyakan kondisi lingkungan, prioritas mingguan, atau kondisi kas. TOMBOL RT09 AI menjawab berdasarkan laporan warga,
         transaksi kas, dan kegiatan komunitas {config.community}.
       </p>
 
@@ -85,7 +85,7 @@ export default function AdminAI() {
           <AskNusa suggestions={SUGGESTIONS} />
         </div>
         <div className="space-y-4 lg:col-span-2">
-          <SectionTitle overline="Wawasan NUSA" title="Ringkasan Otomatis" />
+          <SectionTitle overline="Wawasan TOMBOL RT09" title="Ringkasan Otomatis" />
           {insights === null ? <Skeleton className="h-40" /> : insights.slice(0, 3).map((ins, i) => <InsightCard key={i} insight={ins} index={i} />)}
         </div>
       </div>
