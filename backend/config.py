@@ -1,4 +1,5 @@
 import os
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 
 def env_bool(name: str, default: bool = False) -> bool:
@@ -21,8 +22,12 @@ CORS_ORIGINS = [
     if origin.strip()
 ]
 
-AUTH_COOKIE_SECURE = env_bool("AUTH_COOKIE_SECURE", default=True)
-AUTH_COOKIE_SAMESITE = os.environ.get("AUTH_COOKIE_SAMESITE", "lax").strip().lower()
+# Nama kanonis AUTH_COOKIE_*; alias COOKIE_* diterima agar blueprint/hosting
+# yang memakai nama pendek tetap bekerja. AUTH_COOKIE_* menang bila keduanya ada.
+AUTH_COOKIE_SECURE = env_bool(
+    "AUTH_COOKIE_SECURE", default=env_bool("COOKIE_SECURE", default=True))
+AUTH_COOKIE_SAMESITE = os.environ.get(
+    "AUTH_COOKIE_SAMESITE", os.environ.get("COOKIE_SAMESITE", "lax")).strip().lower()
 if AUTH_COOKIE_SAMESITE not in {"lax", "strict", "none"}:
     AUTH_COOKIE_SAMESITE = "lax"
 AUTH_COOKIE_MAX_AGE = int(os.environ.get("AUTH_COOKIE_MAX_AGE", "604800"))
@@ -73,3 +78,38 @@ def validate_startup_config() -> None:
         raise RuntimeError("AUTH_COOKIE_SECURE harus true saat AUTH_COOKIE_SAMESITE=none")
     if SEED_DEMO_DATA and not os.environ.get("DEMO_PASSWORD"):
         raise RuntimeError("DEMO_PASSWORD wajib diisi saat SEED_DEMO_DATA=true")
+
+
+def normalize_database_url(url: str) -> str:
+    """Normalisasi DATABASE_URL untuk SQLAlchemy + asyncpg.
+
+    Connection string Neon/Render berbentuk
+    ``postgresql://user:pass@host/db?sslmode=require&channel_binding=require``.
+    asyncpg menolak parameter libpq ``sslmode``/``channel_binding``; ubah
+    skema ke ``postgresql+asyncpg`` dan ``sslmode`` menjadi ``ssl`` yang
+    diterima asyncpg. URL sqlite / yang sudah async dibiarkan apa adanya
+    (selain pembersihan parameter libpq di atas).
+    """
+    url = (url or "").strip()
+    if not url:
+        return url
+    parts = urlsplit(url)
+    if parts.scheme not in {"postgres", "postgresql", "postgresql+asyncpg"}:
+        return url
+    scheme = "postgresql+asyncpg"
+    query = []
+    ssl_value = None
+    for key, value in parse_qsl(parts.query, keep_blank_values=True):
+        if key == "channel_binding":
+            continue
+        if key == "sslmode":
+            if value.lower() not in {"disable", "allow", "prefer"}:
+                ssl_value = "require"
+            continue
+        if key == "ssl":
+            ssl_value = value
+            continue
+        query.append((key, value))
+    if ssl_value:
+        query.append(("ssl", ssl_value))
+    return urlunsplit((scheme, parts.netloc, parts.path, urlencode(query), parts.fragment))

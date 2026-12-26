@@ -1,0 +1,57 @@
+# Blueprint Render untuk backend TOMBOL RT09 (frontend tetap GitHub Pages).
+# Database: Neon Postgres free (connection string diisi manual, sync: false).
+# Catatan free tier: service tidur setelah 15 menit idle (bangun ~1 menit),
+# filesystem ephemeral -> file upload lokal hilang saat redeploy/spin-down.
+services:
+  - type: web
+    name: tombol-rt09-api
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      # Isi manual di dashboard Render saat membuat Blueprint.
+      # Tempel connection string Neon apa adanya (postgresql://...?sslmode=require);
+      # backend menormalisasikannya untuk asyncpg.
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      # Login lintas situs: frontend github.io -> backend onrender.com.
+      - key: CORS_ORIGINS
+        value: https://nialthony.github.io
+      - key: COOKIE_SAMESITE
+        value: none
+      - key: COOKIE_SECURE
+        value: "true"
+      # Seed demo: password BARU (jangan pakai yang pernah bocor di riwayat repo),
+      # minimal 12 karakter. Matikan SEED_DEMO_DATA setelah akun demo terbentuk
+      # bila tidak ingin data contoh ditambah lagi.
+      - key: SEED_DEMO_DATA
+        sync: false
+      - key: DEMO_PASSWORD
+        sync: false
+      # Pendaftaran Google baru tertutup kecuali allowlist diisi.
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_ALLOWED_EMAILS
+        sync: false
+      # AI: mock tanpa key; external butuh AI_API_KEY.
+      - key: AI_PROVIDER
+        value: mock
+      - key: AI_API_KEY
+        sync: false
+      - key: AI_BASE_URL
+        value: https://api.openai.com/v1
+      - key: AI_MODEL
+        value: gpt-4o-mini
+      # Storage lokal di free tier bersifat ephemeral (upload hilang saat
+      # redeploy/spin-down). Untuk permanen pakai STORAGE_BACKEND=s3 + S3_*.
+      - key: STORAGE_BACKEND
+        value: local
+      - key: STORAGE_DIR
+        value: /var/lib/nusa-storage

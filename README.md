@@ -200,6 +200,49 @@ Langkah mengaktifkan:
 Catatan plan: Pages dari repo **private** butuh GitHub Pro/Team/Enterprise; di GitHub Free
 repo harus publik. Situs Pages sendiri selalu publik di internet walau repo-nya private.
 
+## Deploy backend (Render free + Neon free)
+
+Frontend tetap di GitHub Pages; backend FastAPI jalan sebagai web service
+Docker di Render (`render.yaml` di root repo) dengan database Postgres Neon.
+Migrasi Alembic jalan otomatis saat container start (`backend/entrypoint.sh`,
+bind `0.0.0.0:$PORT`), health check Render memakai `/api/health`.
+
+Langkahnya (semua secret diisi langsung di dashboard, jangan lewat chat):
+
+1. **Neon** (https://neon.tech, tanpa kartu kredit): buat project, pilih region
+   Singapore bila tersedia, lalu salin *connection string* Postgres-nya
+   (bentuk `postgresql://...?sslmode=require`). Tempel apa adanya nanti;
+   backend menormalisasikannya untuk asyncpg.
+2. **Render** (https://render.com): daftar/masuk dengan GitHub, **New →
+   Blueprint**, pilih repo ini. Render membaca `render.yaml`
+   (service `tombol-rt09-api`, plan free, region Singapore).
+3. Isi environment variable yang diminta Blueprint:
+   `DATABASE_URL` = connection string Neon,
+   `SEED_DEMO_DATA=true` dan `DEMO_PASSWORD` = password demo **baru**
+   (minimal 12 karakter; jangan pakai password lama yang pernah ada di
+   riwayat repo) supaya akun demo `resident@nusa.demo` / `admin@nusa.demo` /
+   `superadmin@nusa.demo` terbentuk. `JWT_SECRET` dibuat otomatis Render,
+   `CORS_ORIGINS` dan cookie lintas situs (`COOKIE_SAMESITE=none`,
+   `COOKIE_SECURE=true`) sudah terisi dari Blueprint.
+   `GOOGLE_*` dan `AI_*` opsional (AI default `mock`).
+4. Tunggu deploy hijau, catat URL backend (mis.
+   `https://tombol-rt09-api.onrender.com`), cek `GET /api/health` = `ok`.
+5. Di GitHub repo: **Settings → Secrets and variables → Actions → Variables**,
+   set `REACT_APP_BACKEND_URL` ke URL backend itu, lalu jalankan ulang
+   workflow **Deploy GitHub Pages** (Actions → Run workflow).
+6. Buka situs Pages dan login dengan akun demo di atas. Setelah login live
+   terverifikasi, pertimbangkan mematikan `SEED_DEMO_DATA` di Render.
+
+Batasan free tier yang perlu diketahui: web service Render free tidur
+setelah 15 menit tanpa traffic (bangun pertama ~1 menit, 750 jam
+instance/bulan per workspace) dan filesystem-nya ephemeral, jadi file
+upload dengan `STORAGE_BACKEND=local` hilang saat redeploy/spin-down
+(pakai S3-compatible untuk permanen). Neon free: 1 GB storage dan
+100 CU-hours per project per bulan, tanpa expiry database dan tanpa kartu
+kredit; compute tidur setelah 5 menit idle. Postgres free bawaan Render
+sengaja tidak dipakai karena kedaluwarsa 30 hari.
+
+
 ## CI
 
 `.github/workflows/ci.yml` menjalankan unit test backend, smoke migrasi

@@ -20,6 +20,7 @@ BACKEND_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BACKEND_DIR))
 load_dotenv(BACKEND_DIR / ".env")
 
+from config import normalize_database_url  # noqa: E402
 from db import Base  # noqa: E402
 import models  # noqa: E402,F401  (registrasi semua tabel ke metadata)
 
@@ -27,7 +28,7 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-database_url = os.environ.get("DATABASE_URL", "").strip()
+database_url = normalize_database_url(os.environ.get("DATABASE_URL", ""))
 if not database_url:
     raise RuntimeError("DATABASE_URL wajib diisi untuk menjalankan migrasi")
 config.set_main_option("sqlalchemy.url", database_url.replace("%", "%%"))
