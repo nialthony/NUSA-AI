@@ -55,7 +55,7 @@ The browser application uses React Router for lazy-loaded public and protected r
 | Data | PostgreSQL 15+ with tables for users, households, residents, reports, report analysis, finance transactions, announcements, activities, metrics, conversations, report events, and notifications. [5] |
 | Authentication | HttpOnly JWT cookies with role checks for `resident`, `admin`, and `superadmin`, plus optional Google Identity Services login. [6] [8] |
 | Storage and AI | Local volume or S3-compatible object storage; optional OpenAI-compatible AI provider for vision analysis and textual summaries, with a deterministic mock fallback. |
-| Testing | Pytest unit tests for backend security guards plus an Alembic migration smoke test; CI (`.github/workflows/ci.yml`) runs those and a frozen-lockfile frontend production build. [7] |
+| Testing | Pytest unit/API tests for backend security and correctness guards plus an Alembic migration smoke test; CI (`.github/workflows/ci.yml`) runs those and a frozen-lockfile frontend production build. [7] |
 
 ## Repository layout
 
@@ -274,9 +274,25 @@ Run the following checks before creating a pull request.
 |---|---|---|
 | Build frontend | `cd frontend && yarn install --frozen-lockfile && yarn build` | Produces the optimized React bundle in `frontend/build`. |
 | Run frontend tests | `cd frontend && yarn test` | Starts the configured Create React App test runner. |
-| Run backend unit tests | `cd backend && python -m pytest tests/test_security_guards.py -n 0 -q` | Isolated guards, no external DB. Integration suites additionally need a running seeded backend + `DEMO_PASSWORD`. |
+| Run backend tests | `cd backend && python -m pytest tests/test_security_guards.py tests/test_batch3.py -n 0 -q` | Isolated guards + API correctness (SQLite temp), no external DB. Integration suites additionally need a running seeded backend + `DEMO_PASSWORD`. |
 | Migration smoke | `cd backend && DATABASE_URL=sqlite+aiosqlite:////tmp/nusa.db alembic -c alembic.ini upgrade head` | Verifies the schema builds from empty. |
 | Inspect API manually | Visit `http://localhost:8000/docs` | FastAPI exposes interactive API documentation while the development server is running. [3] |
+
+## API notes
+
+- List endpoints (`/api/reports`, `/api/reports/all`, `/api/residents`, `/api/households`,
+  `/api/finance`, `/api/announcements`, `/api/activities`, `/api/superadmin/overview`) accept
+  validated `limit` (1-500) and `offset` query parameters, filter/search in SQL, keep their
+  existing response shape, and return the full count in the `X-Total-Count` header.
+- `POST /api/reports` is schema-validated (category/severity enums, coordinate ranges).
+  A raw client-supplied `analysis` block is ignored; AI analysis is only stored when the
+  request carries the server-signed `analysis_token` returned by `POST /api/reports/analyze`.
+- Money is stored as `Numeric(18,2)`/`Decimal` and serialised as JSON numbers.
+  Resident/household counts in stats and analytics are the real registered counts.
+- Uploads are streamed with an 8 MB hard cap (413) and verified by magic bytes, not extension.
+- Operational CRUD: admins manage residents, households, transactions, announcements, and
+  activities (`POST`/`PATCH`/`DELETE`); only superadmins change user roles
+  (`PATCH /api/superadmin/users/{id}/role`, never their own, never the last superadmin).
 
 ## Security and operational notes
 

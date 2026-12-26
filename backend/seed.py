@@ -1,5 +1,6 @@
 import os
 import random
+from decimal import Decimal
 from datetime import datetime, timezone, timedelta
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -170,13 +171,13 @@ async def seed(db: AsyncSession):
             if m == 0 and cat in ("Lainnya",):
                 continue
             db.add(FinanceTransaction(date=base.replace(day=min(5 + random.randint(0, 10), 28)), description=desc,
-                                      category=cat, type="income", amount=amt + random.randint(-100, 300) * 1000,
+                                      category=cat, type="income", amount=Decimal(amt + random.randint(-100, 300) * 1000),
                                       created_by="Bendahara RT", receipt_path=""))
         for desc, cat, amt in FIN_EXPENSE:
             if m > 0 and random.random() < 0.3:
                 continue
             db.add(FinanceTransaction(date=base.replace(day=min(8 + random.randint(0, 15), 28)), description=desc,
-                                      category=cat, type="expense", amount=amt + random.randint(-50, 200) * 1000,
+                                      category=cat, type="expense", amount=Decimal(amt + random.randint(-50, 200) * 1000),
                                       created_by="Bendahara RT", receipt_path=""))
 
     for i, (name, typ, part, target) in enumerate(ACTIVITIES):
@@ -192,7 +193,9 @@ async def seed(db: AsyncSession):
     await db.flush()
     all_tx = (await db.execute(select(FinanceTransaction))).scalars().all()
     balance = sum(t.amount if t.type == "income" else -t.amount for t in all_tx)
-    opening = 12450000 - balance
+    # Saldo akhir demo dibuat persis Rp12.450.000 HANYA sebagai data seed demo
+    # (SEED_DEMO_DATA); bukan angka yang diklaim di luar data demo itu.
+    opening = Decimal(12450000) - balance
     if opening > 0:
         db.add(FinanceTransaction(date=now - timedelta(days=200), description="Saldo awal kas warga (hasil audit periode sebelumnya)",
                                   category="Iuran Warga", type="income", amount=opening, created_by="Bendahara RT"))

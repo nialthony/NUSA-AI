@@ -14,6 +14,7 @@ export default function AdminFinance() {
   const [form, setForm] = useState({ description: "", category: "Iuran Warga", type: "income", amount: "" });
   const [saving, setSaving] = useState(false);
   const [open, setOpen] = useState(false);
+  const [editingId, setEditingId] = useState(null);
   const [uploadingId, setUploadingId] = useState(null);
   const receiptRef = useRef(null);
   const targetTx = useRef(null);
@@ -32,8 +33,14 @@ export default function AdminFinance() {
     if (!form.description.trim() || !Number(form.amount)) return toast.error("Deskripsi dan jumlah wajib diisi");
     setSaving(true);
     try {
-      await api.post("/finance", { ...form, amount: Number(form.amount) });
-      toast.success("Transaksi tercatat di kas warga");
+      if (editingId) {
+        await api.patch(`/finance/${editingId}`, { ...form, amount: Number(form.amount) });
+        toast.success("Transaksi diperbarui");
+      } else {
+        await api.post("/finance", { ...form, amount: Number(form.amount) });
+        toast.success("Transaksi tercatat di kas warga");
+      }
+      setEditingId(null);
       setForm({ description: "", category: "Iuran Warga", type: "income", amount: "" });
       setOpen(false);
       load();
@@ -41,6 +48,23 @@ export default function AdminFinance() {
       toast.error(errText(e2));
     } finally {
       setSaving(false);
+    }
+  };
+
+  const startEdit = (t) => {
+    setEditingId(t.id);
+    setForm({ description: t.description, category: t.category, type: t.type, amount: String(t.amount) });
+    setOpen(true);
+  };
+
+  const removeTx = async (t) => {
+    if (!window.confirm(`Hapus transaksi "${t.description}"?`)) return;
+    try {
+      await api.delete(`/finance/${t.id}`);
+      toast.success("Transaksi dihapus");
+      load();
+    } catch (e) {
+      toast.error(errText(e));
     }
   };
 
@@ -77,7 +101,7 @@ export default function AdminFinance() {
           <h1 className="mt-1.5 font-display text-3xl font-semibold tracking-tight">Kas Warga</h1>
         </div>
         <button
-          data-testid="add-tx-btn" onClick={() => setOpen((o) => !o)}
+          data-testid="add-tx-btn" onClick={() => { setEditingId(null); setForm({ description: "", category: "Iuran Warga", type: "income", amount: "" }); setOpen((o) => !o); }}
           className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 active:scale-95"
         >
           <Plus className="h-4 w-4" /> Catat Transaksi
@@ -188,7 +212,7 @@ export default function AdminFinance() {
               <table data-testid="finance-table" className="w-full min-w-[760px] text-sm">
                 <thead>
                   <tr className="border-b border-slate-200 text-left text-[10px] uppercase tracking-wider text-slate-400">
-                    {["Tanggal", "Deskripsi", "Kategori", "Tipe", "Bukti", "Jumlah"].map((h, i) => (
+                    {["Tanggal", "Deskripsi", "Kategori", "Tipe", "Bukti", "Jumlah", "Aksi"].map((h, i) => (
                       <th key={h} className={`px-5 py-3 font-medium ${i === 5 ? "text-right" : ""}`}>{h}</th>
                     ))}
                   </tr>
@@ -222,6 +246,12 @@ export default function AdminFinance() {
                       </td>
                       <td className={`px-5 py-3 text-right font-semibold ${t.type === "income" ? "text-emerald-700" : "text-rose-700"}`}>
                         {t.type === "income" ? "+" : "−"} {rupiah(t.amount)}
+                      </td>
+                      <td className="whitespace-nowrap px-5 py-3">
+                        <button data-testid={`tx-edit-${i}`} onClick={() => startEdit(t)}
+                          className="mr-2 text-xs font-medium text-emerald-700 hover:underline">Ubah</button>
+                        <button data-testid={`tx-delete-${i}`} onClick={() => removeTx(t)}
+                          className="text-xs font-medium text-rose-600 hover:underline">Hapus</button>
                       </td>
                     </tr>
                   ))}

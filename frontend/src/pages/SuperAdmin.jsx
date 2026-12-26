@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { LogOut, Database, Sparkles, Building2, Users } from "lucide-react";
 import { api, errText } from "@/lib/api";
+import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
 import { Stat, Skeleton, ErrorBox, Badge, SectionTitle, AiModeChip, ThemeToggle } from "@/components/Shared";
 import { NusaLogo } from "@/components/Logo";
@@ -18,6 +19,17 @@ export default function SuperAdmin() {
   };
 
   useEffect(load, []);
+
+  const changeRole = async (u, role) => {
+    try {
+      await api.patch(`/superadmin/users/${u.id}/role`, { role });
+      toast.success(`Role ${u.name} kini ${role}`);
+      load();
+    } catch (e) {
+      toast.error(errText(e));
+      load();
+    }
+  };
 
   return (
     <div className="min-h-screen bg-[#FAFAFA]">
@@ -96,7 +108,17 @@ export default function SuperAdmin() {
                       <tr key={u.id} data-testid={`sa-user-${i}`} className="border-b border-slate-100 last:border-0">
                         <td className="px-5 py-3 font-medium">{u.name}</td>
                         <td className="px-5 py-3 text-slate-600">{u.email}</td>
-                        <td className="px-5 py-3"><Badge className="bg-slate-100 capitalize text-slate-700">{u.role}</Badge></td>
+                        <td className="px-5 py-3">
+                          {u.id === user?.id ? (
+                            <Badge className="bg-slate-100 capitalize text-slate-700">{u.role}</Badge>
+                          ) : (
+                            <select data-testid={`sa-role-${i}`} value={u.role}
+                              onChange={(e) => changeRole(u, e.target.value)}
+                              className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs capitalize outline-none focus:border-emerald-400">
+                              {["resident", "admin", "superadmin"].map((r) => <option key={r} value={r}>{r}</option>)}
+                            </select>
+                          )}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

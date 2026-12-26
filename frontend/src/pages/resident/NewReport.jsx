@@ -68,7 +68,7 @@ export default function NewReport() {
         rt,
         location: `RT ${rt} / RW ${config.default_rw}, ${config.village}`,
         image_path: analysis.image_path || "",
-        analysis,
+        analysis_token: analysis.analysis_token || "",
       });
       toast.success("Laporan terkirim ke pengurus RT");
       navigate("/resident/reports");

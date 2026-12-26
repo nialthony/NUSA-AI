@@ -1,6 +1,7 @@
 import uuid
 from datetime import datetime, timezone
-from sqlalchemy import String, Integer, Float, Text, DateTime, ForeignKey, Boolean
+from decimal import Decimal
+from sqlalchemy import String, Integer, Float, Numeric, Text, DateTime, ForeignKey, Boolean, Index
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from db import Base
 
@@ -40,6 +41,7 @@ class Household(Base):
 
 class Resident(Base):
     __tablename__ = "residents"
+    __table_args__ = (Index("ix_residents_rt", "rt"), Index("ix_residents_name", "name"))
     id: Mapped[str] = mapped_column(String, primary_key=True, default=uid)
     user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     household_id: Mapped[str | None] = mapped_column(ForeignKey("households.id"), nullable=True)
@@ -56,6 +58,13 @@ class Resident(Base):
 
 class Report(Base):
     __tablename__ = "reports"
+    __table_args__ = (
+        Index("ix_reports_reporter_id", "reporter_id"),
+        Index("ix_reports_status", "status"),
+        Index("ix_reports_created_at", "created_at"),
+        Index("ix_reports_category", "category"),
+        Index("ix_reports_rt", "rt"),
+    )
     id: Mapped[str] = mapped_column(String, primary_key=True, default=uid)
     reporter_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     reporter_name: Mapped[str] = mapped_column(String, default="Warga")
@@ -117,18 +126,20 @@ class ReportAIAnalysis(Base):
 
 class FinanceTransaction(Base):
     __tablename__ = "finance_transactions"
+    __table_args__ = (Index("ix_finance_date", "date"), Index("ix_finance_type", "type"))
     id: Mapped[str] = mapped_column(String, primary_key=True, default=uid)
     date: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     description: Mapped[str] = mapped_column(String)
     category: Mapped[str] = mapped_column(String)
     type: Mapped[str] = mapped_column(String)  # income | expense
-    amount: Mapped[float] = mapped_column(Float)
+    amount: Mapped[Decimal] = mapped_column(Numeric(18, 2))
     receipt_path: Mapped[str] = mapped_column(String, default="")
     created_by: Mapped[str] = mapped_column(String, default="Admin RT")
 
 
 class Announcement(Base):
     __tablename__ = "announcements"
+    __table_args__ = (Index("ix_announcements_created_at", "created_at"),)
     id: Mapped[str] = mapped_column(String, primary_key=True, default=uid)
     title: Mapped[str] = mapped_column(String)
     body: Mapped[str] = mapped_column(Text)
@@ -140,6 +151,7 @@ class Announcement(Base):
 
 class Activity(Base):
     __tablename__ = "activities"
+    __table_args__ = (Index("ix_activities_date", "date"),)
     id: Mapped[str] = mapped_column(String, primary_key=True, default=uid)
     name: Mapped[str] = mapped_column(String)
     type: Mapped[str] = mapped_column(String, default="Sosial")
@@ -164,8 +176,10 @@ class CommunityMetric(Base):
 
 class AIConversation(Base):
     __tablename__ = "ai_conversations"
+    __table_args__ = (Index("ix_ai_conversations_user_id", "user_id"),
+                      Index("ix_ai_conversations_session_id", "session_id"))
     id: Mapped[str] = mapped_column(String, primary_key=True, default=uid)
-    user_id: Mapped[str | None] = mapped_column(String, nullable=True)
+    user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     session_id: Mapped[str] = mapped_column(String, default="")
     role: Mapped[str] = mapped_column(String)
     content: Mapped[str] = mapped_column(Text)

@@ -98,3 +98,27 @@ def file_access_allowed(role: str, path: str, own_report_image_paths) -> bool:
 
 def server_session_id(user_id: str) -> str:
     return f"nusa-{user_id}"
+
+
+def detect_image_type(data: bytes) -> str | None:
+    """Deteksi format gambar dari magic bytes, bukan ekstensi nama file."""
+    if data[:3] == b"\xff\xd8\xff":
+        return "jpeg"
+    if data[:8] == b"\x89PNG\r\n\x1a\n":
+        return "png"
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "webp"
+    if data[:5] == b"%PDF-":
+        return "pdf"
+    return None
+
+
+def upload_type_matches(ext: str, data: bytes) -> bool:
+    """Ekstensi yang diklaim harus cocok dengan isi file sebenarnya."""
+    detected = detect_image_type(data)
+    if detected is None:
+        return False
+    ext = (ext or "").lower().lstrip(".")
+    if ext in {"jpg", "jpeg"}:
+        return detected == "jpeg"
+    return ext == detected

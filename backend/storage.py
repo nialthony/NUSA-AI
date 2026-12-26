@@ -66,3 +66,16 @@ def get_object(path: str):
         obj = init_storage().get_object(Bucket=bucket, Key=key)
         return obj["Body"].read(), obj.get("ContentType", "application/octet-stream")
     raise RuntimeError("STORAGE_BACKEND harus s3 atau local")
+
+
+async def put_object_async(path: str, data: bytes, content_type: str) -> dict:
+    """put_object tanpa memblokir event loop (I/O file/S3 di thread)."""
+    import asyncio
+
+    return await asyncio.to_thread(put_object, path, data, content_type)
+
+
+async def get_object_async(path: str):
+    import asyncio
+
+    return await asyncio.to_thread(get_object, path)

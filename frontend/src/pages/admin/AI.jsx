@@ -22,6 +22,7 @@ export default function AdminAI() {
   const [form, setForm] = useState({ title: "", body: "", category: "Umum", pinned: false });
   const [saving, setSaving] = useState(false);
   const [open, setOpen] = useState(false);
+  const [editingId, setEditingId] = useState(null);
 
   const load = () => {
     api.get("/analytics/insights").then(({ data }) => setInsights(data)).catch(() => setInsights([]));
@@ -35,8 +36,14 @@ export default function AdminAI() {
     if (form.title.trim().length < 3 || form.body.trim().length < 5) return toast.error("Judul dan isi pengumuman wajib diisi");
     setSaving(true);
     try {
-      await api.post("/announcements", form);
-      toast.success("Pengumuman dipublikasikan ke warga");
+      if (editingId) {
+        await api.patch(`/announcements/${editingId}`, form);
+        toast.success("Pengumuman diperbarui");
+      } else {
+        await api.post("/announcements", form);
+        toast.success("Pengumuman dipublikasikan ke warga");
+      }
+      setEditingId(null);
       setForm({ title: "", body: "", category: "Umum", pinned: false });
       setOpen(false);
       load();
@@ -44,6 +51,23 @@ export default function AdminAI() {
       toast.error(errText(e2));
     } finally {
       setSaving(false);
+    }
+  };
+
+  const startEdit = (a) => {
+    setEditingId(a.id);
+    setForm({ title: a.title, body: a.body, category: a.category, pinned: a.pinned });
+    setOpen(true);
+  };
+
+  const removeAnn = async (a) => {
+    if (!window.confirm(`Hapus pengumuman "${a.title}"?`)) return;
+    try {
+      await api.delete(`/announcements/${a.id}`);
+      toast.success("Pengumuman dihapus");
+      load();
+    } catch (e) {
+      toast.error(errText(e));
     }
   };
 
@@ -137,6 +161,12 @@ export default function AdminAI() {
               </div>
               <p className="mt-2 text-sm leading-relaxed text-slate-600">{a.body}</p>
               <p className="mt-3 text-[11px] text-slate-400">{a.category} · {tanggal(a.created_at)} · {a.created_by}</p>
+              <div className="mt-3 flex gap-3">
+                <button data-testid={`ann-edit-${i}`} onClick={() => startEdit(a)}
+                  className="text-xs font-medium text-emerald-700 hover:underline">Ubah</button>
+                <button data-testid={`ann-delete-${i}`} onClick={() => removeAnn(a)}
+                  className="text-xs font-medium text-rose-600 hover:underline">Hapus</button>
+              </div>
             </div>
           ))}
         </div>
