@@ -88,3 +88,10 @@ android-sdk/frontend/node_modules/.cache/default-development/6.pack
 credentials.json
 *.key
 .credentials
+
+# Batch 2: build & local runtime artifacts
+frontend/build/
+frontend/node_modules/
+backend/.venv/
+backend/storage/
+*.db

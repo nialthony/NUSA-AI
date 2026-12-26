@@ -44,18 +44,18 @@ flowchart LR
     R -->|role-aware routes| SA[Super-admin workspace]
 ```
 
-The browser application uses React Router for lazy-loaded public and protected routes. The API is mounted under `/api`, creates missing SQLAlchemy tables on startup, and only seeds demonstration data when `SEED_DEMO_DATA=true` is explicitly enabled. CORS, authentication cookies, community identity, Google Login, AI, and storage are configured through environment variables.
+The browser application uses React Router for lazy-loaded public and protected routes. The API is mounted under `/api`. Database schema is managed by Alembic migrations (`alembic upgrade head` before starting; the Docker entrypoint does this automatically) and demonstration data is only seeded when `SEED_DEMO_DATA=true` is explicitly enabled. CORS, authentication cookies, community identity, Google Login, AI, and storage are configured through environment variables.
 
 ## Technology stack
 
 | Layer | Main technologies |
 |---|---|
-| Frontend | React 19, React Router, Tailwind CSS, CRACO, Axios, Recharts, Leaflet, and Radix-based UI components. [1] [2] |
+| Frontend | React 19, React Router, Tailwind CSS, CRACO, Axios, Recharts, Leaflet, Lucide icons, and Sonner toasts. Dependencies are pinned in `frontend/yarn.lock` (Yarn Classic, `--frozen-lockfile`). [1] [2] |
 | Backend | FastAPI, SQLAlchemy async, `asyncpg`, Pydantic, and Uvicorn. [3] [4] |
 | Data | PostgreSQL 15+ with tables for users, households, residents, reports, report analysis, finance transactions, announcements, activities, metrics, conversations, report events, and notifications. [5] |
 | Authentication | HttpOnly JWT cookies with role checks for `resident`, `admin`, and `superadmin`, plus optional Google Identity Services login. [6] [8] |
 | Storage and AI | Local volume or S3-compatible object storage; optional OpenAI-compatible AI provider for vision analysis and textual summaries, with a deterministic mock fallback. |
-| Testing | Pytest with `pytest-xdist` for backend checks; the frontend provides the standard Create React App test and production-build scripts. [7] |
+| Testing | Pytest unit tests for backend security guards plus an Alembic migration smoke test; CI (`.github/workflows/ci.yml`) runs those and a frozen-lockfile frontend production build. [7] |
 
 ## Repository layout
 
@@ -70,7 +70,10 @@ NUSA-AI/
 │   ├── analytics.py         # Community Pulse and reporting analytics
 │   ├── storage.py           # Object-storage integration
 │   ├── seed.py              # Demonstration data seeding
-│   ├── requirements.txt     # Python dependencies
+│   ├── alembic/             # Database migrations (alembic.ini alongside)
+│   ├── Dockerfile           # Backend image (migrates on start)
+│   ├── requirements.txt     # Pinned runtime dependencies
+│   ├── requirements-dev.txt # Test/dev tools
 │   └── tests/               # Backend test suites
 ├── frontend/
 │   ├── src/pages/           # Public, resident, admin, and super-admin pages
@@ -78,7 +81,11 @@ NUSA-AI/
 │   ├── src/context/         # Authentication and theme state
 │   ├── src/lib/api.js       # Axios API client
 │   ├── package.json         # Frontend scripts and dependencies
+│   ├── yarn.lock            # Pinned frontend dependency tree
+│   ├── Dockerfile           # Frontend build + nginx image
 │   └── tailwind.config.js   # Tailwind configuration
+├── docker-compose.yml       # db + backend + frontend stack
+├── .github/workflows/ci.yml # Backend tests/migrations + frontend build
 └── design_guidelines.json   # Product design guidance
 ```
 
@@ -120,7 +127,8 @@ Create `backend/.env` using the template in [Environment configuration](#environ
 cd backend
 python -m venv .venv
 source .venv/bin/activate              # Windows PowerShell: .venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
+alembic -c alembic.ini upgrade head     # create/upgrade schema (app no longer auto-creates tables)
 uvicorn server:app --reload --host 0.0.0.0 --port 8000
 ```
 
@@ -138,11 +146,45 @@ Then install dependencies and start the React development server.
 
 ```bash
 cd frontend
-yarn install
+yarn install --frozen-lockfile
 yarn start
 ```
 
 Open `http://localhost:3000` in a browser. The frontend uses `REACT_APP_BACKEND_URL` to construct its `/api` base URL. If you use Google Login locally, set `GOOGLE_CLIENT_ID` in `backend/.env` and add `http://localhost:3000` to the authorized JavaScript origins in Google Cloud Console.
+
+## Deploy with Docker Compose
+
+Platform-agnostic stack (PostgreSQL + backend + frontend/nginx):
+
+```bash
+cp .env.example .env   # isi POSTGRES_PASSWORD, JWT_SECRET, CORS_ORIGINS, dll
+docker compose up -d --build
+```
+
+Frontend di `http://localhost:3000`, API di `http://localhost:8000/api`
+(port dari `FRONTEND_PORT`/`BACKEND_PORT`). Backend menjalankan
+`alembic upgrade head` saat start. Untuk database lama yang skemanya sudah
+terbentuk sebelum Alembic dipakai, jalankan sekali sebelum deploy pertama:
+
+```bash
+cd backend && alembic -c alembic.ini stamp head
+```
+
+Env wajib production: `JWT_SECRET` kuat, `CORS_ORIGINS` origin frontend asli,
+`AUTH_COOKIE_SECURE=true` di belakang HTTPS, `GOOGLE_ALLOWED_EMAILS` dan/atau
+`GOOGLE_ALLOWED_DOMAIN` bila pendaftaran Google dibuka, `AI_PROVIDER=external`
++ `AI_API_KEY` bila AI eksternal dipakai, dan storage `s3` (atau volume
+persisten untuk `local`). `REACT_APP_BACKEND_URL` adalah build-time arg
+frontend: ubah nilainya berarti rebuild image frontend.
+
+## CI
+
+`.github/workflows/ci.yml` menjalankan unit test backend, smoke migrasi
+SQLite (upgrade → downgrade → upgrade), dan build frontend dengan
+`yarn install --frozen-lockfile`. Catatan: file workflow ini harus
+ditambahkan manual lewat GitHub web bila automation yang mendorong repo
+tidak memiliki izin `workflows`.
+
 
 ## Environment configuration
 
@@ -230,9 +272,10 @@ Run the following checks before creating a pull request.
 
 | Check | Command | Notes |
 |---|---|---|
-| Build frontend | `cd frontend && yarn build` | Produces the optimized React bundle in `frontend/build`. |
+| Build frontend | `cd frontend && yarn install --frozen-lockfile && yarn build` | Produces the optimized React bundle in `frontend/build`. |
 | Run frontend tests | `cd frontend && yarn test` | Starts the configured Create React App test runner. |
-| Run backend tests | `cd backend && pytest` | Uses the repository’s configured `pytest-xdist` options. Set `REACT_APP_BACKEND_URL` when the tests should target a non-default backend URL. |
+| Run backend unit tests | `cd backend && python -m pytest tests/test_security_guards.py -n 0 -q` | Isolated guards, no external DB. Integration suites additionally need a running seeded backend + `DEMO_PASSWORD`. |
+| Migration smoke | `cd backend && DATABASE_URL=sqlite+aiosqlite:////tmp/nusa.db alembic -c alembic.ini upgrade head` | Verifies the schema builds from empty. |
 | Inspect API manually | Visit `http://localhost:8000/docs` | FastAPI exposes interactive API documentation while the development server is running. [3] |
 
 ## Security and operational notes

@@ -4,6 +4,7 @@ from pathlib import Path
 load_dotenv(Path(__file__).parent / ".env")
 
 import os
+from contextlib import asynccontextmanager
 import uuid
 import logging
 from datetime import datetime, timezone
@@ -17,7 +18,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from db import Base, engine, get_db, SessionLocal
+from db import get_db, SessionLocal
 from models import (User, Resident, Household, Report, ReportAIAnalysis, FinanceTransaction,
                     Announcement, Activity, AIConversation, ReportStatusEvent, Notification)
 from auth import (hash_password, verify_password, create_access_token, get_current_user,
@@ -48,7 +49,25 @@ from security import (RateLimiter, file_access_allowed, google_provisioning_allo
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("nusa")
 
-app = FastAPI(title="NUSA API")
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    # Skema TIDAK dibuat di sini: jalankan `alembic upgrade head` sebelum start
+    # (Docker entrypoint melakukannya). DB lama hasil create_all: `alembic stamp head`.
+    validate_startup_config()
+    if SEED_DEMO_DATA:
+        async with SessionLocal() as db:
+            await seed(db)
+    try:
+        storage.init_storage()
+        logger.info("Object storage siap")
+    except Exception as e:
+        logger.warning(f"Storage init gagal: {e}")
+    logger.info(f"NUSA siap. AI provider: {ai_service.provider_mode()}")
+    yield
+
+
+app = FastAPI(title="NUSA API", lifespan=lifespan)
 api = APIRouter(prefix="/api")
 
 MIME = {"jpg": "image/jpeg", "jpeg": "image/jpeg", "png": "image/png", "webp": "image/webp"}
@@ -632,18 +651,3 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type"],
 )
 
-
-@app.on_event("startup")
-async def startup():
-    validate_startup_config()
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
-    if SEED_DEMO_DATA:
-        async with SessionLocal() as db:
-            await seed(db)
-    try:
-        storage.init_storage()
-        logger.info("Object storage siap")
-    except Exception as e:
-        logger.warning(f"Storage init gagal: {e}")
-    logger.info(f"NUSA siap. AI provider: {ai_service.provider_mode()}")
