@@ -89,9 +89,8 @@ async def seed(db: AsyncSession):
         u = (await db.execute(select(User).where(User.email == email))).scalar_one_or_none()
         if u is None:
             db.add(User(email=email, password_hash=demo_pw, name=name, role=role, phone=phone))
-        else:
-            u.password_hash = demo_pw
-            u.name, u.role, u.phone = name, role, phone
+        # Akun existing tidak disentuh sama sekali: seed tidak pernah me-reset
+        # password (atau role) akun yang sudah ada.
     await db.commit()
 
     if (await db.execute(select(func.count(Report.id)))).scalar() or 0:

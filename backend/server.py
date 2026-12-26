@@ -9,7 +9,7 @@ import logging
 from datetime import datetime, timezone
 from typing import Optional
 
-from fastapi import FastAPI, APIRouter, Depends, HTTPException, UploadFile, File, Form, Response, Query
+from fastapi import FastAPI, APIRouter, Depends, HTTPException, Request, UploadFile, File, Form, Response, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, EmailStr
 from sqlalchemy import select, desc
@@ -34,6 +34,7 @@ from config import (
     COMMUNITY_LNG,
     CORS_ORIGINS,
     GOOGLE_ALLOWED_DOMAIN,
+    GOOGLE_ALLOWED_EMAILS,
     GOOGLE_CLIENT_ID,
     GOOGLE_DEFAULT_ROLE,
     SEED_DEMO_DATA,
@@ -41,6 +42,8 @@ from config import (
     validate_startup_config,
 )
 from seed import seed, RT_COORD
+from security import (RateLimiter, file_access_allowed, google_provisioning_allowed,
+                      is_own_report_image_path, server_session_id)
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("nusa")
@@ -49,6 +52,19 @@ app = FastAPI(title="NUSA API")
 api = APIRouter(prefix="/api")
 
 MIME = {"jpg": "image/jpeg", "jpeg": "image/jpeg", "png": "image/png", "webp": "image/webp"}
+
+# Rate limiter in-memory (satu instance; multi-instance butuh limiter bersama).
+limiter = RateLimiter()
+# Hash dummy agar login user-tidak-ada tetap menjalankan bcrypt (timing seragam).
+_DUMMY_PASSWORD_HASH = "$2b$12$6FBjforcfALRwxemstPkTO6bwkz/zsXcaZnhcLabiURinQaGAqRGO"
+
+
+def rate_limit(request: Request, bucket: str, limit: int, window: float, identity: str = ""):
+    ip = request.client.host if request.client else "unknown"
+    key = f"{bucket}:{identity or ip}"
+    if not limiter.allow(key, limit, window):
+        raise HTTPException(status_code=429, detail="Terlalu banyak permintaan. Coba lagi nanti.",
+                            headers={"Retry-After": str(limiter.retry_after(key, window))})
 
 
 # ---------- schemas ----------
@@ -120,18 +136,20 @@ def report_out(r: Report) -> dict:
 
 # ---------- auth ----------
 @api.post("/auth/login")
-async def login(payload: LoginIn, response: Response, db: AsyncSession = Depends(get_db)):
+async def login(payload: LoginIn, request: Request, response: Response, db: AsyncSession = Depends(get_db)):
     email = payload.email.lower().strip()
+    rate_limit(request, "login", 10, 300, identity=f"{request.client.host if request.client else 'unknown'}:{email}")
     user = (await db.execute(select(User).where(User.email == email))).scalar_one_or_none()
-    if not user or not verify_password(payload.password, user.password_hash):
+    password_ok = verify_password(payload.password, user.password_hash if user else _DUMMY_PASSWORD_HASH)
+    if not user or not password_ok:
         raise HTTPException(status_code=401, detail="Email atau kata sandi salah")
-    token = create_access_token(user)
-    set_auth_cookie(response, token)
-    return {"access_token": token, "user": user_out(user)}
+    set_auth_cookie(response, create_access_token(user))
+    return {"user": user_out(user)}
 
 
 @api.post("/auth/google")
-async def google_login(payload: GoogleLoginIn, response: Response, db: AsyncSession = Depends(get_db)):
+async def google_login(payload: GoogleLoginIn, request: Request, response: Response, db: AsyncSession = Depends(get_db)):
+    rate_limit(request, "google-login", 10, 300)
     if not GOOGLE_CLIENT_ID:
         raise HTTPException(status_code=503, detail="Google Login belum dikonfigurasi oleh administrator")
     try:
@@ -149,11 +167,12 @@ async def google_login(payload: GoogleLoginIn, response: Response, db: AsyncSess
     email = str(claims.get("email") or "").lower().strip()
     if not email or claims.get("email_verified") is not True:
         raise HTTPException(status_code=403, detail="Akun Google harus memiliki email terverifikasi")
-    if GOOGLE_ALLOWED_DOMAIN and email.rsplit("@", 1)[-1] != GOOGLE_ALLOWED_DOMAIN:
-        raise HTTPException(status_code=403, detail="Domain email ini tidak diizinkan")
-
     user = (await db.execute(select(User).where(User.email == email))).scalar_one_or_none()
     if user is None:
+        # Provisioning default tertutup: akun baru hanya via allowlist email/domain.
+        if not google_provisioning_allowed(email, GOOGLE_ALLOWED_EMAILS, GOOGLE_ALLOWED_DOMAIN):
+            raise HTTPException(status_code=403,
+                                detail="Akun belum diizinkan. Hubungi pengurus RT untuk didaftarkan.")
         import secrets
         user = User(
             email=email,
@@ -172,9 +191,8 @@ async def google_login(payload: GoogleLoginIn, response: Response, db: AsyncSess
             user.avatar_url = str(claims["picture"])[:500]
     await db.commit()
 
-    token = create_access_token(user)
-    set_auth_cookie(response, token)
-    return {"access_token": token, "user": user_out(user)}
+    set_auth_cookie(response, create_access_token(user))
+    return {"user": user_out(user)}
 
 
 @api.get("/auth/me")
@@ -273,8 +291,9 @@ async def list_all_reports(db: AsyncSession = Depends(get_db), user: User = Depe
 
 
 @api.post("/reports/analyze")
-async def analyze(file: UploadFile = File(...), category: Optional[str] = Form(None),
+async def analyze(request: Request, file: UploadFile = File(...), category: Optional[str] = Form(None),
                   description: str = Form(""), user: User = Depends(get_current_user)):
+    rate_limit(request, "analyze", 20, 60, identity=user.id)
     ext = (file.filename or "img.jpg").rsplit(".", 1)[-1].lower()
     if ext not in MIME:
         raise HTTPException(status_code=400, detail="Format gambar harus JPG, PNG, atau WEBP")
@@ -282,7 +301,6 @@ async def analyze(file: UploadFile = File(...), category: Optional[str] = Form(N
     if len(data) > 8 * 1024 * 1024:
         raise HTTPException(status_code=400, detail="Ukuran gambar maksimal 8MB")
     result = await ai_service.analyze_image(data, MIME[ext], category, description)
-    path = f"storage.nusa/reports/{user.id}/{uuid.uuid4()}.{ext}"
     try:
         stored = storage.put_object(f"nusa/reports/{user.id}/{uuid.uuid4()}.{ext}", data, MIME[ext])
         path = stored["path"]
@@ -299,12 +317,15 @@ async def create_report(payload: dict, db: AsyncSession = Depends(get_db), user:
     category = payload.get("category") or "Lainnya"
     severity = str(payload.get("severity") or "MEDIUM").upper()
     rt = str(payload.get("rt") or "09")
+    image_path = str(payload.get("image_path") or "").strip()
+    if image_path and not is_own_report_image_path(image_path, user.id):
+        raise HTTPException(status_code=400, detail="image_path tidak valid untuk akun ini")
     rep = Report(title=title, description=(payload.get("description") or "")[:2000], category=category,
                  severity=severity, status="Terkirim", rt=rt, rw="04",
                  location=payload.get("location") or f"RT {rt} / RW {DEFAULT_RW}",
                  lat=float(payload.get("lat") or RT_COORD.get(rt, (COMMUNITY_LAT, COMMUNITY_LNG))[0]),
                  lng=float(payload.get("lng") or RT_COORD.get(rt, (COMMUNITY_LAT, COMMUNITY_LNG))[1]),
-                 image_path=payload.get("image_path") or "", reporter_id=user.id, reporter_name=user.name)
+                 image_path=image_path, reporter_id=user.id, reporter_name=user.name)
     db.add(rep)
     await db.flush()
     db.add(ReportStatusEvent(report_id=rep.id, from_status="", to_status="Terkirim",
@@ -395,12 +416,19 @@ async def read_notifications(db: AsyncSession = Depends(get_db), user: User = De
 
 
 @api.get("/files/{path:path}")
-async def get_file(path: str, user: User = Depends(get_current_user)):
+async def get_file(path: str, db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
+    # Admin/superadmin: semua berkas. Resident: hanya gambar laporan miliknya
+    # (bukti kas admin-only). Tolak sebagai 404 agar tidak membocorkan keberadaan.
+    if user.role not in ("admin", "superadmin"):
+        own = (await db.execute(select(Report.image_path).where(Report.reporter_id == user.id))).scalars().all()
+        if not file_access_allowed(user.role, path, own):
+            raise HTTPException(status_code=404, detail="Berkas tidak ditemukan")
     try:
         data, ct = storage.get_object(path)
     except Exception:
         raise HTTPException(status_code=404, detail="Berkas tidak ditemukan")
-    return Response(content=data, media_type=ct, headers={"Cache-Control": "public, max-age=86400"})
+    return Response(content=data, media_type=ct,
+                    headers={"Cache-Control": "private, max-age=300"})
 
 
 # ---------- residents ----------
@@ -442,7 +470,8 @@ async def list_finance(db: AsyncSession = Depends(get_db), user: User = Depends(
                     "monthly_expense": ov["monthly_expense"], "transparency_score": ov["transparency_score"]},
         "transactions": [{"id": t.id, "date": t.date.isoformat(), "description": t.description,
                           "category": t.category, "type": t.type, "amount": t.amount,
-                          "receipt_path": t.receipt_path, "created_by": t.created_by} for t in rows],
+                          "receipt_path": t.receipt_path if user.role in ("admin", "superadmin") else "",
+                          "created_by": t.created_by} for t in rows],
     }
 
 
@@ -461,8 +490,9 @@ async def create_tx(payload: TxIn, db: AsyncSession = Depends(get_db),
 
 
 @api.post("/finance/{tx_id}/receipt")
-async def upload_receipt(tx_id: str, file: UploadFile = File(...), db: AsyncSession = Depends(get_db),
+async def upload_receipt(tx_id: str, request: Request, file: UploadFile = File(...), db: AsyncSession = Depends(get_db),
                          user: User = Depends(require_roles("admin", "superadmin"))):
+    rate_limit(request, "receipt-upload", 20, 60, identity=user.id)
     t = (await db.execute(select(FinanceTransaction).where(FinanceTransaction.id == tx_id))).scalar_one_or_none()
     if not t:
         raise HTTPException(status_code=404, detail="Transaksi tidak ditemukan")
@@ -523,9 +553,11 @@ async def list_activities(db: AsyncSession = Depends(get_db), user: User = Depen
 
 # ---------- AI ----------
 @api.post("/ai/ask")
-async def ai_ask(payload: AskIn, db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
+async def ai_ask(payload: AskIn, request: Request, db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
+    rate_limit(request, "ai-ask", 30, 60, identity=user.id)
     ctx = await analytics.build_context(db)
-    session_id = payload.session_id or f"nusa-{user.id}"
+    # session_id dari client diabaikan; sesi selalu diturunkan server dari user.
+    session_id = server_session_id(user.id)
     result = await ai_service.ask(payload.question, ctx, session_id)
     db.add(AIConversation(user_id=user.id, session_id=session_id, role="user", content=payload.question))
     db.add(AIConversation(user_id=user.id, session_id=session_id, role="assistant",
@@ -537,15 +569,18 @@ async def ai_ask(payload: AskIn, db: AsyncSession = Depends(get_db), user: User 
 @api.get("/ai/history")
 async def ai_history(db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user),
                      session_id: Optional[str] = None):
-    sid = session_id or f"nusa-{user.id}"
-    rows = (await db.execute(select(AIConversation).where(AIConversation.session_id == sid)
+    sid = server_session_id(user.id)  # parameter session_id client diabaikan
+    rows = (await db.execute(select(AIConversation)
+                             .where(AIConversation.session_id == sid,
+                                    AIConversation.user_id == user.id)
                              .order_by(AIConversation.created_at).limit(50))).scalars().all()
     return [{"role": r.role, "content": r.content, "sources": r.sources.split(", ") if r.sources else [],
              "created_at": r.created_at.isoformat()} for r in rows]
 
 
 @api.post("/ai/monthly-report")
-async def ai_monthly(db: AsyncSession = Depends(get_db), user: User = Depends(require_roles("admin", "superadmin"))):
+async def ai_monthly(request: Request, db: AsyncSession = Depends(get_db), user: User = Depends(require_roles("admin", "superadmin"))):
+    rate_limit(request, "ai-monthly", 10, 60, identity=user.id)
     ctx = await analytics.build_context(db)
     report = await ai_service.monthly_report(ctx)
     return {**report, "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -567,6 +602,25 @@ async def super_overview(db: AsyncSession = Depends(get_db), user: User = Depend
         "ai_queries": len([c for c in convs if c.role == "user"]),
         "platform": {"database": "PostgreSQL", "storage": STORAGE_BACKEND, "version": "1.1.0"},
     }
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=(self)")
+    if not request.url.path.startswith(("/docs", "/redoc", "/openapi.json")):
+        response.headers.setdefault(
+            "Content-Security-Policy",
+            "default-src 'self'; img-src 'self' data: blob: https:; "
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+            "font-src 'self' data: https://fonts.gstatic.com; "
+            "script-src 'self'; connect-src 'self' https:; "
+            "frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+        )
+    return response
 
 
 app.include_router(api)

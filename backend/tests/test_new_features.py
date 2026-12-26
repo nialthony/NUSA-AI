@@ -5,25 +5,30 @@ import pytest
 import requests
 from PIL import Image
 
-BASE_URL = os.environ.get("REACT_APP_BACKEND_URL", "https://nusa-ai.preview.emergentagent.com").rstrip("/")
+BASE_URL = (os.environ.get("NUSA_TEST_BASE_URL") or os.environ.get("REACT_APP_BACKEND_URL")
+            or "http://localhost:8000").rstrip("/")
 API = f"{BASE_URL}/api"
 
+_DEMO_PASSWORD = os.environ.get("DEMO_PASSWORD", "")
+if not _DEMO_PASSWORD:
+    pytest.skip("DEMO_PASSWORD tidak diisi; integration test dilewati", allow_module_level=True)
+
 CREDS = {
-    "resident": ("resident@nusa.demo", "demo123"),
-    "admin": ("admin@nusa.demo", "demo123"),
-    "superadmin": ("superadmin@nusa.demo", "demo123"),
+    "resident": (os.environ.get("DEMO_RESIDENT_EMAIL", "resident@nusa.demo"), _DEMO_PASSWORD),
+    "admin": (os.environ.get("DEMO_ADMIN_EMAIL", "admin@nusa.demo"), _DEMO_PASSWORD),
+    "superadmin": (os.environ.get("DEMO_SUPERADMIN_EMAIL", "superadmin@nusa.demo"), _DEMO_PASSWORD),
 }
 
 
 def _login(email, password):
     r = requests.post(f"{API}/auth/login", json={"email": email, "password": password}, timeout=30)
     assert r.status_code == 200, f"login {email}: {r.status_code} {r.text}"
-    return r.json()
+    return r.json(), r.cookies.get("access_token", "")
 
 
 @pytest.fixture(scope="module")
 def tokens():
-    return {role: _login(e, p)["access_token"] for role, (e, p) in CREDS.items()}
+    return {role: _login(e, p)[1] for role, (e, p) in CREDS.items()}
 
 
 def _h(t):

@@ -30,9 +30,18 @@ AUTH_COOKIE_MAX_AGE = int(os.environ.get("AUTH_COOKIE_MAX_AGE", "604800"))
 SEED_DEMO_DATA = env_bool("SEED_DEMO_DATA", default=False)
 GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "").strip()
 GOOGLE_DEFAULT_ROLE = os.environ.get("GOOGLE_DEFAULT_ROLE", "resident").strip().lower()
-GOOGLE_ALLOWED_DOMAIN = os.environ.get("GOOGLE_ALLOWED_DOMAIN", "").strip().lower()
+GOOGLE_ALLOWED_DOMAIN = os.environ.get("GOOGLE_ALLOWED_DOMAIN", "").strip().lower().lstrip("@")
+GOOGLE_ALLOWED_EMAILS = {
+    e.strip().lower()
+    for e in os.environ.get("GOOGLE_ALLOWED_EMAILS", "").split(",")
+    if e.strip()
+}
 AI_PROVIDER = os.environ.get("AI_PROVIDER", "mock").strip().lower()
-STORAGE_BACKEND = os.environ.get("STORAGE_BACKEND", "emergent").strip().lower()
+# Provider AI eksternal: API OpenAI-compatible (OpenAI/OpenRouter/Gemini-compat/dll).
+AI_API_KEY = os.environ.get("AI_API_KEY", "").strip()
+AI_BASE_URL = os.environ.get("AI_BASE_URL", "https://api.openai.com/v1").strip().rstrip("/")
+AI_MODEL = os.environ.get("AI_MODEL", "gpt-4o-mini").strip()
+STORAGE_BACKEND = os.environ.get("STORAGE_BACKEND", "local").strip().lower()
 STORAGE_DIR = os.environ.get("STORAGE_DIR", "/var/lib/nusa-storage").strip()
 S3_BUCKET = os.environ.get("S3_BUCKET", "").strip()
 S3_REGION = os.environ.get("AWS_REGION", "").strip()
@@ -50,16 +59,16 @@ def validate_startup_config() -> None:
         raise RuntimeError("JWT_SECRET wajib diisi dan minimal 32 karakter")
     if not CORS_ORIGINS:
         raise RuntimeError("CORS_ORIGINS wajib memuat minimal satu origin")
-    if STORAGE_BACKEND not in {"emergent", "s3", "local"}:
-        raise RuntimeError("STORAGE_BACKEND harus emergent, s3, atau local")
+    if STORAGE_BACKEND not in {"s3", "local"}:
+        raise RuntimeError("STORAGE_BACKEND harus s3 atau local")
     if STORAGE_BACKEND == "s3" and not S3_BUCKET:
         raise RuntimeError("S3_BUCKET wajib diisi saat STORAGE_BACKEND=s3")
-    if STORAGE_BACKEND == "emergent" and not os.environ.get("EMERGENT_LLM_KEY"):
-        raise RuntimeError("EMERGENT_LLM_KEY wajib diisi saat STORAGE_BACKEND=emergent")
     if GOOGLE_DEFAULT_ROLE not in {"resident"}:
         raise RuntimeError("GOOGLE_DEFAULT_ROLE hanya boleh resident; naikkan role melalui admin")
-    if AI_PROVIDER == "external" and not os.environ.get("EMERGENT_LLM_KEY"):
-        raise RuntimeError("EMERGENT_LLM_KEY wajib diisi saat AI_PROVIDER=external")
+    if AI_PROVIDER not in {"mock", "external"}:
+        raise RuntimeError("AI_PROVIDER harus mock atau external")
+    if AI_PROVIDER == "external" and not AI_API_KEY:
+        raise RuntimeError("AI_API_KEY wajib diisi saat AI_PROVIDER=external")
     if AUTH_COOKIE_SAMESITE == "none" and not AUTH_COOKIE_SECURE:
         raise RuntimeError("AUTH_COOKIE_SECURE harus true saat AUTH_COOKIE_SAMESITE=none")
     if SEED_DEMO_DATA and not os.environ.get("DEMO_PASSWORD"):

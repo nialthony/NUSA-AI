@@ -54,14 +54,13 @@ The browser application uses React Router for lazy-loaded public and protected r
 | Backend | FastAPI, SQLAlchemy async, `asyncpg`, Pydantic, and Uvicorn. [3] [4] |
 | Data | PostgreSQL 15+ with tables for users, households, residents, reports, report analysis, finance transactions, announcements, activities, metrics, conversations, report events, and notifications. [5] |
 | Authentication | HttpOnly JWT cookies with role checks for `resident`, `admin`, and `superadmin`, plus optional Google Identity Services login. [6] [8] |
-| Storage and AI | Emergent integration proxy/object storage; optional external AI provider for vision analysis and textual summaries, with a deterministic mock fallback. |
+| Storage and AI | Local volume or S3-compatible object storage; optional OpenAI-compatible AI provider for vision analysis and textual summaries, with a deterministic mock fallback. |
 | Testing | Pytest with `pytest-xdist` for backend checks; the frontend provides the standard Create React App test and production-build scripts. [7] |
 
 ## Repository layout
 
 ```text
 NUSA-AI/
-├── .emergent/              # Emergent runtime metadata and system dependencies
 ├── backend/
 │   ├── server.py            # FastAPI application and API routes
 │   ├── auth.py              # JWT creation, authentication, and role checks
@@ -80,13 +79,12 @@ NUSA-AI/
 │   ├── src/lib/api.js       # Axios API client
 │   ├── package.json         # Frontend scripts and dependencies
 │   └── tailwind.config.js   # Tailwind configuration
-├── design_guidelines.json   # Product design guidance
-└── memory/PRD.md            # Product requirements and implementation history
+└── design_guidelines.json   # Product design guidance
 ```
 
 ## Prerequisites
 
-Install the following before running NUSA-AI outside of its managed environment.
+Install the following before running NUSA-AI.
 
 | Requirement | Suggested version | Purpose |
 |---|---:|---|
@@ -174,17 +172,18 @@ AUTH_COOKIE_SAMESITE=lax
 
 # Google Login. This is a public OAuth client ID, not a secret.
 GOOGLE_CLIENT_ID=replace-with-google-web-client-id
-# Optional domain restriction, e.g. warga.example.id
+# New Google sign-ups are closed by default. Allowlist emails and/or one domain:
+# GOOGLE_ALLOWED_EMAILS=warga1@example.id,warga2@example.id
 # GOOGLE_ALLOWED_DOMAIN=warga.example.id
 
-# AI. mock is usable without a key; external requires the managed key.
+# AI. mock is usable without a key; external calls an OpenAI-compatible API.
 AI_PROVIDER=mock
 # AI_PROVIDER=external
-# EMERGENT_LLM_KEY=replace-with-managed-secret
-# LLM_PROVIDER=gemini
-# LLM_MODEL=gemini-3-flash-preview
+# AI_API_KEY=replace-with-provider-key
+# AI_BASE_URL=https://api.openai.com/v1
+# AI_MODEL=gpt-4o-mini
 
-# Storage: emergent, s3, or local. Use s3 for durable self-hosted production storage.
+# Storage: s3 or local. Use s3 for durable self-hosted production storage.
 STORAGE_BACKEND=s3
 # S3_BUCKET=replace-with-bucket
 # AWS_ACCESS_KEY_ID=replace-with-access-key
@@ -195,7 +194,6 @@ STORAGE_BACKEND=s3
 # Development only; leave false in production.
 SEED_DEMO_DATA=false
 # DEMO_PASSWORD=minimum-12-character-demo-password
-# INTEGRATION_PROXY_URL=https://your-integration-proxy.example
 ```
 
 | Variable | Required | Description |
@@ -204,10 +202,9 @@ SEED_DEMO_DATA=false
 | `JWT_SECRET` | Yes | Secret used to sign and verify access tokens. Generate a long random value for every environment. |
 | `CORS_ORIGINS` | Yes | Comma-separated exact frontend origins; do not use `*` with credentials. |
 | `GOOGLE_CLIENT_ID` | Conditional | Google OAuth Web Client ID. Required for Google Login; safe to expose as frontend configuration. |
-| `AI_PROVIDER` | No | Use `mock` for deterministic responses or `external` to enable the managed AI provider. |
-| `EMERGENT_LLM_KEY` | Conditional | Required for `AI_PROVIDER=external` or `STORAGE_BACKEND=emergent`. Store only in managed secrets. |
-| `LLM_PROVIDER` / `LLM_MODEL` | No | Optional external AI provider and model overrides. |
-| `STORAGE_BACKEND` | Yes | `s3` for durable object storage, `emergent` for the managed integration, or `local` for a mounted volume. |
+| `AI_PROVIDER` | No | Use `mock` for deterministic responses or `external` to call an OpenAI-compatible AI API. |
+| `AI_API_KEY` / `AI_BASE_URL` / `AI_MODEL` | Conditional | Required key for `AI_PROVIDER=external`; base URL/model select the OpenAI-compatible provider. Store the key only in secrets. |
+| `STORAGE_BACKEND` | Yes | `s3` for durable object storage or `local` for a mounted volume. |
 | `S3_BUCKET` and AWS variables | Conditional | Required when `STORAGE_BACKEND=s3`. Compatible with AWS S3 and S3-compatible providers. |
 | `SEED_DEMO_DATA` | No | Defaults to `false`; set to `true` only in isolated development and provide `DEMO_PASSWORD`. |
 
@@ -223,9 +220,9 @@ REACT_APP_GOOGLE_CLIENT_ID=
 
 ## Google Login setup
 
-Create a **Web application OAuth client** in [Google Cloud Console](https://console.cloud.google.com/apis/credentials). Add the exact frontend origin to **Authorized JavaScript origins**, for example `http://localhost:3000` for local work and `https://app.example.id` for production. Copy the generated Client ID into `backend/.env` as `GOOGLE_CLIENT_ID`; optionally repeat it as `REACT_APP_GOOGLE_CLIENT_ID` in `frontend/.env`. No Google client secret is needed for this browser ID-token flow. The backend verifies the ID token audience and verified email before creating or linking a resident account.
+Create a **Web application OAuth client** in [Google Cloud Console](https://console.cloud.google.com/apis/credentials). Add the exact frontend origin to **Authorized JavaScript origins**, for example `http://localhost:3000` for local work and `https://app.example.id` for production. Copy the generated Client ID into `backend/.env` as `GOOGLE_CLIENT_ID`; optionally repeat it as `REACT_APP_GOOGLE_CLIENT_ID` in `frontend/.env`. No Google client secret is needed for this browser ID-token flow. The backend verifies the ID token audience and verified email. Existing accounts can always sign in; new Google accounts are only provisioned when the email is in `GOOGLE_ALLOWED_EMAILS` or its domain matches `GOOGLE_ALLOWED_DOMAIN` (both empty = sign-up closed).
 
-New Google accounts are provisioned as `resident`. Promote an account to `admin` or `superadmin` through a controlled database/admin workflow; never allow a role to be selected from the login form.
+Allowlisted new Google accounts are provisioned as `resident`. Promote an account to `admin` or `superadmin` through a controlled database/admin workflow; never allow a role to be selected from the login form.
 
 ## Quality checks
 
@@ -243,7 +240,7 @@ Run the following checks before creating a pull request.
 - **Do not use default or demonstration credentials in a deployed environment.** Keep `SEED_DEMO_DATA=false`, set a strong `JWT_SECRET`, and provision real users through Google Login or an administrative onboarding workflow.
 - **Protect uploaded files.** Report images and financial receipts can contain personal or sensitive community information. Apply appropriate access controls and retention policies to the storage layer.
 - **Restrict CORS in production.** Replace development origins with the exact deployed frontend domain or domains.
-- **Use least-privilege AI and storage credentials.** Keep `EMERGENT_LLM_KEY` and platform keys outside the repository.
+- **Use least-privilege AI and storage credentials.** Keep `AI_API_KEY` and storage keys outside the repository.
 - **Review AI output before acting on it.** Report categorisation, severity, summaries, and recommendations are decision-support features; community administrators remain responsible for final decisions.
 
 ## Roadmap

@@ -1,4 +1,4 @@
-"""Abstraksi provider AI: mock (deterministik) & external (Emergent LLM key)."""
+"""Abstraksi provider AI: mock (deterministik) & external (API OpenAI-compatible)."""
 import os
 import json
 import base64
@@ -38,10 +38,46 @@ MOCK_TEMPLATES = {
 
 
 def provider_mode() -> str:
-    mode = (os.environ.get("AI_PROVIDER") or "mock").lower()
-    if mode == "external" and not os.environ.get("EMERGENT_LLM_KEY"):
+    mode = (os.environ.get("AI_PROVIDER") or "mock").strip().lower()
+    if mode == "external" and not os.environ.get("AI_API_KEY"):
         return "mock"
-    return mode
+    return mode if mode in {"mock", "external"} else "mock"
+
+
+def _extract_text(payload) -> str:
+    """Ambil teks dari respons chat-completions; bentuk tak terduga -> ValueError."""
+    if not isinstance(payload, dict):
+        raise ValueError("Respons AI bukan objek JSON")
+    choices = payload.get("choices")
+    if not isinstance(choices, list) or not choices:
+        raise ValueError("Respons AI tanpa choices")
+    message = (choices[0] or {}).get("message") or {}
+    content = message.get("content")
+    if isinstance(content, str) and content.strip():
+        return content
+    if isinstance(content, list):
+        parts = [str(c.get("text", "")) for c in content if isinstance(c, dict)]
+        text = "".join(parts).strip()
+        if text:
+            return text
+    raise ValueError("Respons AI tanpa teks")
+
+
+async def _chat_completion(messages: list) -> str:
+    """Panggil endpoint OpenAI-compatible dari env; error apa pun dilempar ke pemanggil
+    yang sudah punya fallback mock."""
+    import httpx
+
+    base = (os.environ.get("AI_BASE_URL") or "https://api.openai.com/v1").strip().rstrip("/")
+    model = (os.environ.get("AI_MODEL") or "gpt-4o-mini").strip()
+    async with httpx.AsyncClient(timeout=60) as client:
+        resp = await client.post(
+            f"{base}/chat/completions",
+            headers={"Authorization": f"Bearer {os.environ['AI_API_KEY']}"},
+            json={"model": model, "messages": messages},
+        )
+        resp.raise_for_status()
+        return _extract_text(resp.json())
 
 
 def _mock_vision(image_bytes: bytes, hint: str | None, description: str) -> dict:
@@ -88,18 +124,13 @@ async def analyze_image(image_bytes: bytes, mime: str, hint: str | None, descrip
     if provider_mode() == "mock":
         return _mock_vision(image_bytes, hint, description)
     try:
-        from emergentintegrations.llm.chat import LlmChat, UserMessage, ImageContent
-        chat = LlmChat(
-            api_key=os.environ["EMERGENT_LLM_KEY"],
-            session_id=f"vision-{uuid.uuid4()}",
-            system_message=VISION_PROMPT,
-        ).with_model(os.environ.get("LLM_PROVIDER", "gemini"), os.environ.get("LLM_MODEL", "gemini-3-flash-preview"))
-        msg = UserMessage(
-            text=f"Kategori dugaan warga: {hint or 'tidak disebutkan'}. Deskripsi warga: {description or '-'}. Balas JSON saja.",
-            file_contents=[ImageContent(image_base64=base64.b64encode(image_bytes).decode())],
-        )
-        raw = await chat.send_message(msg)
-        text = raw if isinstance(raw, str) else str(raw)
+        text = await _chat_completion([
+            {"role": "system", "content": VISION_PROMPT},
+            {"role": "user", "content": [
+                {"type": "text", "text": f"Kategori dugaan warga: {hint or 'tidak disebutkan'}. Deskripsi warga: {description or '-'}. Balas JSON saja."},
+                {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{base64.b64encode(image_bytes).decode()}"}},
+            ]},
+        ])
         text = text.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
         data = json.loads(text[text.find("{"): text.rfind("}") + 1])
         if data.get("category") not in CATEGORIES:
@@ -166,15 +197,11 @@ async def ask(question: str, ctx: dict, session_id: str) -> dict:
     if provider_mode() == "mock":
         return _mock_answer(question, ctx)
     try:
-        from emergentintegrations.llm.chat import LlmChat, UserMessage
-        chat = LlmChat(
-            api_key=os.environ["EMERGENT_LLM_KEY"],
-            session_id=session_id,
-            system_message=CHAT_PROMPT,
-        ).with_model(os.environ.get("LLM_PROVIDER", "gemini"), os.environ.get("LLM_MODEL", "gemini-3-flash-preview"))
         payload = json.dumps(ctx, ensure_ascii=False, default=str)
-        raw = await chat.send_message(UserMessage(text=f"DATA KOMUNITAS:\n{payload}\n\nPERTANYAAN WARGA: {question}"))
-        answer = raw if isinstance(raw, str) else str(raw)
+        answer = await _chat_completion([
+            {"role": "system", "content": CHAT_PROMPT},
+            {"role": "user", "content": "DATA KOMUNITAS:\n" + payload + "\n\nPERTANYAAN WARGA: " + question},
+        ])
         return {"answer": answer.strip(), "sources": ["Laporan Warga", "Kas Warga", "Kegiatan Komunitas"], "provider": "external"}
     except Exception as e:
         logger.warning(f"AI chat fallback ke mock: {e}")
@@ -208,17 +235,13 @@ async def monthly_report(ctx: dict) -> dict:
     if provider_mode() == "mock":
         return base
     try:
-        from emergentintegrations.llm.chat import LlmChat, UserMessage
-        chat = LlmChat(
-            api_key=os.environ["EMERGENT_LLM_KEY"],
-            session_id=f"monthly-{uuid.uuid4()}",
-            system_message=("Kamu penyusun laporan bulanan komunitas RT/RW Indonesia. Balas HANYA JSON dengan kunci: "
+        text = (await _chat_completion([
+            {"role": "system", "content": ("Kamu penyusun laporan bulanan komunitas RT/RW Indonesia. Balas HANYA JSON dengan kunci: "
                             "executive_summary, community_overview, resident_activity, community_issues, infrastructure, "
                             "cleanliness, safety, finance, resolved_issues, pending_issues, recommendations (array 4 string). "
-                            "Semua nilai dalam bahasa Indonesia formal, berbasis data yang diberikan, tanpa mengarang."),
-        ).with_model(os.environ.get("LLM_PROVIDER", "gemini"), os.environ.get("LLM_MODEL", "gemini-3-flash-preview"))
-        raw = await chat.send_message(UserMessage(text=json.dumps(ctx, ensure_ascii=False, default=str)))
-        text = (raw if isinstance(raw, str) else str(raw)).strip()
+                            "Semua nilai dalam bahasa Indonesia formal, berbasis data yang diberikan, tanpa mengarang.")},
+            {"role": "user", "content": json.dumps(ctx, ensure_ascii=False, default=str)},
+        ])).strip()
         data = json.loads(text[text.find("{"): text.rfind("}") + 1])
         base.update({k: v for k, v in data.items() if v})
         base["provider"] = "external"
