@@ -124,7 +124,7 @@ export default function MonthlyReport() {
 
           <footer className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-5 text-xs text-slate-400">
             <p>Disusun otomatis oleh TOMBOL RT09 AI · {new Date(report.generated_at).toLocaleString("id-ID")}</p>
-            <Badge className="bg-slate-100 text-slate-600">TOMBOL RT09 — AI Community Operating System</Badge>
+            <Badge className="bg-slate-100 text-slate-600">TOMBOL RT09</Badge>
           </footer>
         </article>
       )}

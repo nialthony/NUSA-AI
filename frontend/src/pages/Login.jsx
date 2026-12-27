@@ -104,12 +104,12 @@ export default function Login() {
           <span className="font-display text-lg font-semibold tracking-tight">TOMBOL RT09</span>
         </Link>
         <div>
-          <p className="text-[11px] uppercase tracking-[0.22em] text-emerald-300">AI Community Operating System</p>
+          <p className="text-[11px] uppercase tracking-[0.22em] text-emerald-300">Selamat datang, warga RT 09</p>
           <h1 className="mt-4 font-display text-4xl font-semibold leading-tight tracking-tight">
-            Kelola lingkungan dengan data yang bisa dipercaya.
+            Urusan RT lebih rapi, warga lebih tenang.
           </h1>
           <p className="mt-5 max-w-md text-sm leading-relaxed text-slate-300">
-            Masuk untuk mengirim laporan, melihat transparansi kas, membaca pengumuman, atau mengelola operasional komunitas sesuai peran Anda.
+            Masuk untuk mengirim laporan, mengecek kas, membaca pengumuman, atau membantu mengurus kegiatan RT sesuai peran Anda.
           </p>
         </div>
         <p className="text-xs text-slate-400">Akses aman berbasis peran untuk warga dan pengurus.</p>

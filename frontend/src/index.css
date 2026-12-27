@@ -57,6 +57,21 @@ h1, h2, h3, h4, .font-display {
   50% { opacity: 0.15; transform: scale(1.12); }
 }
 
+/* Ticker pengumuman landing */
+.ticker-track {
+  animation: ticker 36s linear infinite;
+}
+.ticker-track:hover {
+  animation-play-state: paused;
+}
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track { animation: none; }
+}
+
 @media print {
   .no-print { display: none !important; }
   body { background: #fff; }
