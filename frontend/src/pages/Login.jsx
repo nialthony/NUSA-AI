@@ -97,77 +97,80 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-2">
-      <div className="hidden flex-col justify-between bg-slate-900 p-12 text-white lg:flex">
+    <div className="min-h-screen bg-rt-paper font-body text-rt-ink lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="relative hidden flex-col justify-between overflow-hidden bg-rt-deep p-12 text-rt-ondeep lg:flex">
         <Link to="/" data-testid="login-logo" className="flex items-center gap-2.5">
           <NusaLogo className="h-10 w-10" />
           <span className="font-display text-lg font-semibold tracking-tight">TOMBOL RT09</span>
         </Link>
         <div>
-          <p className="text-[11px] uppercase tracking-[0.22em] text-emerald-300">Selamat datang, warga RT 09</p>
-          <h1 className="mt-4 font-display text-4xl font-semibold leading-tight tracking-tight">
+          <p className="text-sm font-semibold text-rt-accent">Selamat datang, warga RT 09</p>
+          <h1 className="mt-4 max-w-[16ch] font-display text-5xl font-bold leading-[1.05] tracking-tight">
             Urusan RT lebih rapi, warga lebih tenang.
           </h1>
-          <p className="mt-5 max-w-md text-sm leading-relaxed text-slate-300">
+          <p className="mt-5 max-w-[46ch] text-base leading-relaxed text-rt-ondeep2">
             Masuk untuk mengirim laporan, mengecek kas, membaca pengumuman, atau membantu mengurus kegiatan RT sesuai peran Anda.
           </p>
         </div>
-        <p className="text-xs text-slate-400">Akses aman berbasis peran untuk warga dan pengurus.</p>
+        <div>
+          <img src={`${process.env.PUBLIC_URL || ""}/hero-sawah.webp`} alt="Sawah terasering hijau dengan gunung berkabut di pagi hari" className="h-44 w-full rounded-2xl object-cover object-[center_38%]" />
+          <p className="mt-4 text-xs text-rt-ondeep2">Akses aman berbasis peran untuk warga dan pengurus.</p>
+        </div>
       </div>
 
-      <div className="flex min-h-screen flex-col justify-center bg-[#FAFAFA] px-6 py-12 lg:px-16">
+      <div className="flex min-h-screen flex-col justify-center px-6 py-12 lg:px-16">
         <div className="mb-8 flex items-center justify-between lg:justify-end">
-          <Link data-testid="login-back-link" to="/" className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-slate-900 lg:hidden">
+          <Link data-testid="login-back-link" to="/" className="inline-flex items-center gap-2 text-sm font-medium text-rt-muted hover:text-rt-deep lg:hidden">
             <ArrowLeft className="h-4 w-4" /> Beranda
           </Link>
           <ThemeToggle />
         </div>
         <div className="mx-auto w-full max-w-md">
-          <h2 className="font-display text-3xl font-semibold tracking-tight">Masuk ke TOMBOL RT09</h2>
-          <p className="mt-2 text-sm text-slate-500">Gunakan akun komunitas Anda atau masuk dengan Google.</p>
+          <h2 className="font-display text-4xl font-bold tracking-tight text-rt-deep">Masuk ke TOMBOL RT09</h2>
+          <p className="mt-2 text-sm text-rt-muted">Gunakan akun komunitas Anda atau masuk dengan Google.</p>
           {!BACKEND_CONFIGURED && (
-            <p data-testid="login-backend-offline" role="alert" className="mt-4 rounded-lg bg-amber-50 px-3 py-2.5 text-sm leading-relaxed text-amber-800">{BACKEND_OFFLINE_MESSAGE}</p>
+            <p data-testid="login-backend-offline" role="alert" className="mt-4 rounded-xl bg-rt-warnbg px-3 py-2.5 text-sm leading-relaxed text-rt-warnink">{BACKEND_OFFLINE_MESSAGE}</p>
           )}
 
           {googleClientId && (
             <div className="mt-7">
               <div ref={googleButtonRef} className="flex min-h-10 justify-center" aria-label="Masuk dengan Google" />
-              {googleLoading && <p className="mt-2 flex items-center justify-center gap-2 text-xs text-slate-500"><Loader2 className="h-3.5 w-3.5 animate-spin" /> Memverifikasi akun Google...</p>}
+              {googleLoading && <p className="mt-2 flex items-center justify-center gap-2 text-xs text-rt-muted"><Loader2 className="h-3.5 w-3.5 animate-spin" /> Memverifikasi akun Google…</p>}
             </div>
           )}
 
-          <div className="my-7 flex items-center gap-3 text-xs text-slate-400">
-            <span className="h-px flex-1 bg-slate-200" /> atau gunakan email <span className="h-px flex-1 bg-slate-200" />
+          <div className="my-7 flex items-center gap-3 text-xs text-rt-muted">
+            <span className="h-px flex-1 bg-rt-rule" /> atau gunakan email <span className="h-px flex-1 bg-rt-rule" />
           </div>
 
           <form onSubmit={submit} className="space-y-4">
             <div>
-              <label htmlFor="email" className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-slate-500"><Mail className="h-3.5 w-3.5" /> Email</label>
+              <label htmlFor="email" className="flex items-center gap-1.5 text-sm font-medium text-rt-ink2"><Mail className="h-3.5 w-3.5" /> Email</label>
               <input
                 id="email" data-testid="login-email-input" type="email" value={email} autoComplete="email" required
                 onChange={(e) => setEmail(e.target.value)} placeholder="nama@komunitas.id"
-                className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100"
+                className="mt-1.5 w-full rounded-xl border border-rt-rule bg-rt-paper px-3.5 py-3 text-base outline-none transition-colors focus:border-rt-deep2 focus:ring-2 focus:ring-rt-limesoft"
               />
             </div>
             <div>
-              <label htmlFor="password" className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-slate-500"><ShieldCheck className="h-3.5 w-3.5" /> Kata Sandi</label>
+              <label htmlFor="password" className="flex items-center gap-1.5 text-sm font-medium text-rt-ink2"><ShieldCheck className="h-3.5 w-3.5" /> Kata Sandi</label>
               <input
                 id="password" data-testid="login-password-input" type="password" value={password} autoComplete="current-password" required
                 onChange={(e) => setPassword(e.target.value)} placeholder="Masukkan kata sandi"
-                className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100"
+                className="mt-1.5 w-full rounded-xl border border-rt-rule bg-rt-paper px-3.5 py-3 text-base outline-none transition-colors focus:border-rt-deep2 focus:ring-2 focus:ring-rt-limesoft"
               />
             </div>
-            {error && <p data-testid="login-error" role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</p>}
+            {error && <p data-testid="login-error" role="alert" className="rounded-xl bg-rt-errorbg px-3 py-2 text-sm text-rt-errorink">{error}</p>}
             <button
               data-testid="login-submit-btn" type="submit" disabled={loading || googleLoading}
-              className="flex w-full items-center justify-center gap-2 rounded-full bg-emerald-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 active:scale-95 disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-rt-deep px-5 py-3 text-sm font-bold text-rt-ondeep transition-colors hover:bg-rt-deep2 active:scale-95 disabled:opacity-60"
             >
               {loading && <Loader2 className="h-4 w-4 animate-spin" />} Masuk dengan Email
             </button>
           </form>
 
           {!googleClientId && (
-            <p className="mt-6 flex items-start gap-2 rounded-lg bg-slate-100 px-3 py-2.5 text-xs leading-relaxed text-slate-600">
+            <p className="mt-6 flex items-start gap-2 rounded-xl bg-rt-paper2 px-3 py-2.5 text-xs leading-relaxed text-rt-ink2">
               <Chrome className="mt-0.5 h-4 w-4 shrink-0" /> Login Google belum diaktifkan oleh administrator. Anda tetap dapat masuk menggunakan akun email komunitas.
             </p>
           )}

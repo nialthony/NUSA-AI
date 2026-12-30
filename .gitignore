@@ -95,3 +95,6 @@ frontend/node_modules/
 backend/.venv/
 backend/storage/
 *.db
+
+# Hallmark redesign records
+.hallmark/

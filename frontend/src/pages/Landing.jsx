@@ -86,18 +86,18 @@ export default function Landing() {
   ];
 
   return (
-    <div ref={rootRef} id="beranda" className={`min-h-screen bg-[#F4F7F0] text-[#14231A] ${bigText ? "text-[112.5%]" : ""}`}>
+    <div ref={rootRef} id="beranda" className={`min-h-screen bg-rt-paper font-body text-rt-ink ${bigText ? "text-[112.5%]" : ""}`}>
       {/* Ticker pengumuman */}
-      <div className="bg-[#0B3D2E] text-emerald-50">
-        <div className="mx-auto flex max-w-7xl items-center gap-3 overflow-hidden px-5 py-1.5 text-[11px] sm:text-xs">
-          <span className="inline-flex shrink-0 items-center gap-1.5 font-semibold uppercase tracking-wider text-lime-300">
-            <Megaphone className="h-3.5 w-3.5" /> Pengumuman
+      <div className="bg-rt-deep text-rt-ondeep">
+        <div className="mx-auto flex max-w-[1440px] items-center gap-3 overflow-hidden px-5 py-2 text-xs lg:px-10">
+          <span className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-rt-accent">
+            <Megaphone className="h-3.5 w-3.5" /> Pengumuman warga
           </span>
           <div className="relative flex-1 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]">
             <div className="ticker-track flex w-max items-center gap-10 whitespace-nowrap">
               {[...TICKER, ...TICKER].map((t, i) => (
                 <span key={i} className="inline-flex items-center gap-10">
-                  {t} <span className="h-1 w-1 rounded-full bg-lime-300" />
+                  {t} <span className="h-1 w-1 rounded-full bg-rt-accent" aria-hidden="true" />
                 </span>
               ))}
             </div>
@@ -106,13 +106,13 @@ export default function Landing() {
       </div>
 
       {/* Navigasi */}
-      <header className="sticky top-0 z-50 border-b border-emerald-900/10 bg-white/90 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3">
+      <header className="sticky top-0 z-50 border-b border-rt-rule bg-rt-paper">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between px-5 py-3 lg:px-10">
           <Link to="/" data-testid="landing-logo" className="flex items-center gap-2.5">
             <NusaLogo className="h-10 w-10" />
             <span className="leading-tight">
-              <span className="block font-display text-base font-bold tracking-tight text-[#0B3D2E]">TOMBOL RT09</span>
-              <span className="block text-[11px] text-slate-500">{config.community}{config.village ? ` · ${config.village}` : ""}</span>
+              <span className="block font-display text-base font-bold tracking-tight text-rt-deep">TOMBOL RT09</span>
+              <span className="block text-xs text-rt-muted">{config.community}{config.village ? `, ${config.village}` : ""}</span>
             </span>
           </Link>
           <nav className="hidden items-center gap-1 lg:flex" aria-label="Utama">
@@ -122,19 +122,19 @@ export default function Landing() {
                 href={href}
                 data-testid={`landing-nav-${i}`}
                 className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
-                  i === 0 ? "bg-lime-300 text-[#0B3D2E]" : "text-slate-700 hover:bg-emerald-50 hover:text-[#0B3D2E]"
+                  i === 0 ? "bg-rt-accent text-rt-accentink" : "text-rt-ink2 hover:bg-rt-paper2 hover:text-rt-deep"
                 }`}
               >
                 {label}
               </a>
             ))}
-            <Link data-testid="landing-about-link" to="/about" className="rounded-full px-3.5 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:bg-emerald-50 hover:text-[#0B3D2E]">
+            <Link data-testid="landing-about-link" to="/about" className="rounded-full px-3.5 py-1.5 text-sm font-medium text-rt-ink2 transition-colors hover:bg-rt-paper2 hover:text-rt-deep">
               Tentang
             </Link>
           </nav>
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            <Link data-testid="landing-login-btn" to="/login" className="rounded-full bg-[#0B3D2E] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0E4D3A] active:scale-95">
+            <Link data-testid="landing-login-btn" to="/login" className="rounded-full bg-rt-deep px-4 py-2 text-sm font-semibold text-rt-ondeep transition-colors hover:bg-rt-deep2 active:scale-95">
               Masuk
             </Link>
             <button
@@ -142,199 +142,208 @@ export default function Landing() {
               aria-label={menuOpen ? "Tutup menu" : "Buka menu"}
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen((v) => !v)}
-              className="grid h-9 w-9 place-items-center rounded-full border border-emerald-900/15 text-[#0B3D2E] lg:hidden"
+              className="grid h-9 w-9 place-items-center rounded-full border border-rt-rule text-rt-deep lg:hidden"
             >
               {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
           </div>
         </div>
         {menuOpen && (
-          <nav className="border-t border-emerald-900/10 bg-white px-5 py-3 lg:hidden" aria-label="Menu seluler">
+          <nav className="border-t border-rt-rule bg-rt-paper px-5 py-3 lg:hidden" aria-label="Menu seluler">
             {NAV.map(([label, href]) => (
-              <a key={label} href={href} onClick={() => setMenuOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-emerald-50">
+              <a key={label} href={href} onClick={() => setMenuOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-rt-ink2 hover:bg-rt-paper2">
                 {label}
               </a>
             ))}
-            <Link to="/about" onClick={() => setMenuOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-emerald-50">
+            <Link to="/about" onClick={() => setMenuOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-rt-ink2 hover:bg-rt-paper2">
               Tentang
             </Link>
           </nav>
         )}
       </header>
 
-      {/* Hero */}
-      <section className="gs-hero relative isolate overflow-hidden bg-[#0B3D2E]">
-        <img
-          src={`${process.env.PUBLIC_URL || ""}/hero-sawah.webp`}
-          alt="Sawah terasering hijau dengan gunung berkabut di pagi hari"
-          className="gs-hero-img absolute left-0 top-[-8%] h-[116%] w-full object-cover object-[center_38%]"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#06231A]/85 via-[#06231A]/25 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#06231A]/55 via-transparent to-transparent" />
-
-        <div className="relative mx-auto flex min-h-[560px] max-w-7xl flex-col px-5 pb-14 pt-8 md:min-h-[640px]">
-          {/* Kartu statistik melayang */}
-          <div data-testid="hero-stats" className="ml-auto grid grid-cols-2 gap-2.5 sm:flex sm:gap-3">
-            {statCards.map(([label, value]) => (
-              <div key={label} className="gs-stat-card min-w-[118px] rounded-2xl bg-white/95 px-4 py-3 shadow-lg shadow-black/20 backdrop-blur">
-                <p className="font-display text-2xl font-bold leading-none text-[#0B3D2E]">{value}</p>
-                <p className="mt-1.5 text-[11px] font-medium text-slate-500">{label}</p>
-              </div>
-            ))}
-          </div>
-          <p className="mt-2 text-right text-[11px] font-medium text-white/85">
-            {stats ? "Angka terbaru dari data RT" : "Contoh tampilan"}
-          </p>
-
-          <div className="mt-auto max-w-2xl pt-10">
-            <p className="gs-hero-item text-xs font-semibold uppercase tracking-[0.18em] text-lime-300">
-              {config.community}{config.village ? ` · ${config.village}` : " · Untuk warga, oleh warga"}
-            </p>
-            <h1 className="gs-hero-item mt-3 font-display text-4xl font-bold leading-[1.05] tracking-tight text-white drop-shadow-sm sm:text-5xl lg:text-6xl">
+      {/* Hero: teks dan ledger statistik di kertas, foto sawah di kanan */}
+      <section className="gs-hero border-b border-rt-rule">
+        <div className="mx-auto grid max-w-[1440px] lg:min-h-[640px] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          <div className="flex flex-col justify-center px-5 py-12 lg:px-10 lg:py-16">
+            <h1 className="gs-hero-item max-w-[14ch] font-display text-5xl font-bold leading-[1.02] tracking-tight text-rt-deep lg:text-6xl">
               RT guyub, urusan warga jadi mudah
             </h1>
-            <p className="gs-hero-item mt-4 max-w-xl text-base leading-relaxed text-emerald-50/95">
-              Ada masalah di lingkungan? Laporkan cukup dengan foto. Mau mengecek kas,
-              membaca pengumuman, atau melihat jadwal kegiatan? Semua ada di sini, terbuka untuk semua warga.
+            <p className="gs-hero-item mt-5 max-w-[46ch] text-base leading-relaxed text-rt-ink2">
+              Laporkan masalah pakai foto, cek kas, dan baca pengumuman RT.
             </p>
             <div className="gs-hero-item mt-7 flex flex-wrap gap-3">
-              <Link data-testid="hero-demo-btn" to="/login" className="inline-flex items-center gap-2 rounded-full bg-lime-400 px-6 py-3 text-sm font-bold text-[#0B3D2E] shadow-lg shadow-black/20 transition-colors hover:bg-lime-300 active:scale-95">
+              <Link data-testid="hero-demo-btn" to="/login" className="inline-flex items-center gap-2 rounded-full bg-rt-accent px-6 py-3 text-sm font-bold text-rt-accentink shadow-[0_14px_30px_-16px_var(--rt-deep)] transition-colors hover:bg-rt-limesoft active:scale-95">
                 Masuk ke Layanan Warga <ArrowRight className="h-4 w-4" />
               </Link>
-              <a data-testid="hero-how-btn" href="#solusi" className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-[#0B3D2E] shadow-lg shadow-black/20 transition-colors hover:bg-emerald-50">
+              <a data-testid="hero-how-btn" href="#solusi" className="inline-flex items-center gap-2 rounded-full border border-rt-deep px-6 py-3 text-sm font-bold text-rt-deep transition-colors hover:bg-rt-paper2">
                 Lihat Cara Kerjanya
               </a>
             </div>
             {!BACKEND_CONFIGURED && (
-              <p data-testid="backend-offline-note" className="mt-6 max-w-xl rounded-xl bg-amber-50/95 px-4 py-3 text-sm leading-relaxed text-amber-800">
+              <p data-testid="backend-offline-note" className="mt-6 max-w-[52ch] rounded-xl bg-rt-warnbg px-4 py-3 text-sm leading-relaxed text-rt-warnink">
                 Halaman contoh: data dan login belum tersambung ke sistem RT, jadi angka di sini hanya contoh tampilan.
               </p>
             )}
-            <div className="gs-hero-item mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-white/90">
+            <div className="gs-hero-item mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-rt-muted">
               {["Tidak perlu instal aplikasi", "Bisa dibuka dari ponsel", "Gratis untuk warga"].map((t) => (
-                <span key={t} className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-lime-300" /> {t}</span>
+                <span key={t} className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-rt-deep2" /> {t}</span>
+              ))}
+            </div>
+
+            <div data-testid="hero-stats" className="mt-10 border-t border-rt-rule pt-5">
+              <dl className="grid grid-cols-2 gap-x-8 gap-y-5 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
+                {statCards.map(([label, value]) => (
+                  <div key={label} className="gs-stat-card">
+                    <dd className="font-display text-3xl font-bold leading-none tabular-nums text-rt-deep">{value}</dd>
+                    <dt className="mt-1.5 text-xs font-medium text-rt-muted">{label}</dt>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-4 text-xs font-medium text-rt-muted">
+                {stats ? "Angka terbaru dari data RT" : "Contoh tampilan"}
+              </p>
+            </div>
+          </div>
+
+          <figure className="relative min-h-[320px] overflow-hidden bg-rt-deep lg:min-h-full">
+            <img
+              src={`${process.env.PUBLIC_URL || ""}/hero-sawah.webp`}
+              alt="Sawah terasering hijau dengan gunung berkabut di pagi hari"
+              className="gs-hero-img absolute left-0 top-[-8%] h-[116%] w-full object-cover object-[center_38%]"
+            />
+            <figcaption className="absolute bottom-5 left-5 rounded-xl bg-rt-deep px-4 py-3 text-rt-ondeep shadow-[0_14px_30px_-16px_var(--rt-deep3)]">
+              <span className="block font-display text-sm font-bold">{config.community || "RT 09"}</span>
+              <span className="block text-xs text-rt-ondeep2">{config.village || "Untuk warga, oleh warga"}</span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      {/* Catatan untuk pengurus */}
+      <section className="bg-rt-deep text-rt-ondeep">
+        <div className="mx-auto grid max-w-[1440px] items-center gap-8 px-5 py-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:px-10">
+          <div data-testid="hero-preview" className="gs-reveal">
+            <p className="flex items-center gap-1.5 text-sm font-semibold text-rt-accent">
+              <Sparkles className="h-4 w-4" /> Catatan untuk pengurus
+            </p>
+            <p className="mt-3 max-w-[58ch] text-lg leading-relaxed">
+              Laporan soal drainase sedang naik. Ada baiknya saluran air dicek minggu ini, sebelum hujan deras datang.
+            </p>
+            <p className="mt-3 max-w-[58ch] text-sm leading-relaxed text-rt-ondeep2">
+              Ada masalah di lingkungan? Laporkan cukup dengan foto. Mau mengecek kas, membaca pengumuman,
+              atau melihat jadwal kegiatan? Semua ada di sini, terbuka untuk semua warga.
+            </p>
+          </div>
+          <div className="gs-reveal flex items-end gap-8 lg:justify-end">
+            <div>
+              <p className="text-sm font-medium text-rt-ondeep2">Kondisi Lingkungan</p>
+              <p className="font-display text-6xl font-bold leading-none tabular-nums">{stats ? stats.pulse : "—"}<span className="text-2xl font-semibold text-rt-ondeep2">/100</span></p>
+              <p className="mt-2 max-w-[26ch] text-xs leading-snug text-rt-ondeep2">Skor dari laporan yang masih terbuka, keamanan, kebersihan, dan partisipasi warga.</p>
+            </div>
+            <div className="gs-bars flex h-24 items-end gap-1.5" aria-hidden="true">
+              {[62, 70, 66, 78, 74, 82, 79, 87].map((h, i) => (
+                <div key={i} className="gs-bar w-2.5 rounded-t bg-rt-accent" style={{ height: `${h}%` }} />
               ))}
             </div>
           </div>
         </div>
       </section>
 
-      {/* Wawasan AI */}
-      <section className="bg-[#F4F7F0] py-10">
-        <div className="mx-auto max-w-7xl px-5">
-          <div data-testid="hero-preview" className="gs-reveal flex flex-col gap-4 rounded-3xl bg-[#0B3D2E] p-6 text-white shadow-lg md:flex-row md:items-center md:justify-between md:p-8">
-            <div>
-              <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-lime-300">
-                <Sparkles className="h-3.5 w-3.5" /> Catatan untuk pengurus
-              </p>
-              <p className="mt-2 max-w-2xl text-base leading-relaxed">
-                Laporan soal drainase sedang naik. Ada baiknya saluran air dicek minggu ini, sebelum hujan deras datang.
-              </p>
-            </div>
-            <div className="flex items-center gap-5">
-              <div>
-                <p className="text-[11px] uppercase tracking-wider text-emerald-200/80">Kondisi Lingkungan</p>
-                <p className="font-display text-5xl font-bold leading-none">{stats ? stats.pulse : "—"}<span className="text-xl font-semibold text-emerald-200/80">/100</span></p>
-                <p className="mt-1 max-w-[180px] text-[11px] leading-snug text-emerald-100/70">Skor dari laporan yang masih terbuka, keamanan, kebersihan, dan partisipasi warga.</p>
-              </div>
-              <div className="gs-bars flex h-20 items-end gap-1.5" aria-hidden="true">
-                {[62, 70, 66, 78, 74, 82, 79, 87].map((h, i) => (
-                  <div key={i} className="gs-bar w-2.5 rounded-t bg-lime-400/90" style={{ height: `${h}%` }} />
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="masalah" className="scroll-mt-20 border-b border-emerald-900/10 bg-white py-20">
-        <div className="mx-auto max-w-7xl px-5">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-emerald-700">Yang sering terjadi</p>
-          <h2 className="gs-reveal mt-2 max-w-2xl font-display text-3xl font-bold tracking-tight text-[#0B3D2E] md:text-4xl">
-            Urusan RT sering tercecer di mana-mana.
+      <section id="masalah" className="scroll-mt-20 py-20 lg:py-28">
+        <div className="mx-auto max-w-[1440px] px-5 lg:px-10">
+          <h2 className="gs-reveal max-w-[22ch] font-display text-4xl font-bold tracking-tight text-rt-deep lg:text-5xl">
+            Yang sering terjadi, urusan RT tercecer di mana-mana
           </h2>
-          <div className="mt-12 grid gap-6 md:grid-cols-3">
-            {PROBLEMS.map(({ icon: Icon, t, d }, i) => (
-              <div key={t} className="gs-reveal rounded-3xl border border-emerald-900/10 bg-[#F4F7F0] p-6">
-                <span className="grid h-11 w-11 place-items-center rounded-2xl bg-white shadow-sm">
-                  <Icon className="h-5 w-5 text-rose-500" strokeWidth={1.8} />
-                </span>
-                <p className="mt-4 font-display text-lg font-semibold text-[#0B3D2E]">{t}</p>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">{d}</p>
+          <div className="mt-14">
+            {PROBLEMS.map(({ icon: Icon, t, d }) => (
+              <div key={t} className="gs-reveal grid gap-3 border-t border-rt-rule py-8 md:grid-cols-[minmax(0,4fr)_minmax(0,6fr)] md:gap-10">
+                <p className="flex items-start gap-3 font-display text-xl font-semibold text-rt-deep">
+                  <Icon className="mt-1 h-5 w-5 shrink-0 text-rt-alert" strokeWidth={1.8} /> {t}
+                </p>
+                <p className="max-w-[62ch] text-base leading-relaxed text-rt-ink2">{d}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="solusi" className="scroll-mt-20 border-b border-emerald-900/10 py-20">
-        <div className="mx-auto max-w-7xl px-5">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-emerald-700">Cara kerjanya</p>
-          <h2 className="gs-reveal mt-2 font-display text-3xl font-bold tracking-tight text-[#0B3D2E] md:text-4xl">Dari laporan warga sampai beres ditangani</h2>
-          <div className="mt-12 grid gap-4 md:grid-cols-4">
+      <section id="solusi" className="scroll-mt-20 bg-rt-paper2 py-20 lg:py-28">
+        <div className="mx-auto max-w-[1440px] px-5 lg:px-10">
+          <h2 className="gs-reveal max-w-[24ch] font-display text-4xl font-bold tracking-tight text-rt-deep lg:text-5xl">Cara kerjanya, dari laporan warga sampai beres ditangani</h2>
+          <ol className="mt-14 grid gap-10 md:grid-cols-2 lg:grid-cols-4">
             {[
-              ["01", "Laporkan", "Foto masalahnya dari ponsel, lalu kirim. Selesai, tidak sampai semenit."],
-              ["02", "Dipilah otomatis", "Sistem mengenali jenis laporan dan seberapa mendesaknya, lalu meneruskannya ke pengurus."],
-              ["03", "Ditentukan urutannya", "Pengurus melihat mana yang paling mendesak, dibantu ringkasan kondisi lingkungan."],
-              ["04", "Ditangani dan dikabari", "Setelah beres, warga mendapat kabar. Semua tercatat dan bisa dicek lagi kapan pun."],
-            ].map(([n, t, d], i) => (
-              <div key={n} className="gs-reveal rounded-3xl border border-emerald-900/10 bg-white p-6 shadow-sm">
-                <p className="font-display text-2xl font-bold text-lime-600">{n}</p>
-                <p className="mt-3 font-display text-lg font-semibold text-[#0B3D2E]">{t}</p>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">{d}</p>
-              </div>
+              ["Laporkan", "Foto masalahnya dari ponsel, lalu kirim. Selesai, tidak sampai semenit."],
+              ["Dipilah otomatis", "Sistem mengenali jenis laporan dan seberapa mendesaknya, lalu meneruskannya ke pengurus."],
+              ["Ditentukan urutannya", "Pengurus melihat mana yang paling mendesak, dibantu ringkasan kondisi lingkungan."],
+              ["Ditangani dan dikabari", "Setelah beres, warga mendapat kabar. Semua tercatat dan bisa dicek lagi kapan pun."],
+            ].map(([t, d]) => (
+              <li key={t} className="gs-reveal border-t-2 border-rt-deep pt-5">
+                <p className="font-display text-lg font-semibold text-rt-deep">{t}</p>
+                <p className="mt-2 max-w-[38ch] text-sm leading-relaxed text-rt-ink2">{d}</p>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
       </section>
 
-      <section id="fitur" className="scroll-mt-20 border-b border-emerald-900/10 bg-white py-20">
-        <div className="mx-auto max-w-7xl px-5">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-emerald-700">Yang bisa dilakukan di sini</p>
-          <h2 className="gs-reveal mt-2 font-display text-3xl font-bold tracking-tight text-[#0B3D2E] md:text-4xl">Semua kebutuhan RT, satu tempat</h2>
-          <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <section id="fitur" className="scroll-mt-20 py-20 lg:py-28">
+        <div className="mx-auto max-w-[1440px] px-5 lg:px-10">
+          <h2 className="gs-reveal max-w-[20ch] font-display text-4xl font-bold tracking-tight text-rt-deep lg:text-5xl">Semua kebutuhan RT, satu tempat</h2>
+          <div className="mt-14 grid gap-x-10 gap-y-12 md:grid-cols-2">
             {FEATURES.map(({ icon: Icon, title, desc }, i) => (
-              <div key={title} className="gs-reveal rounded-3xl border border-emerald-900/10 bg-[#F4F7F0] p-6 transition-transform duration-200 hover:-translate-y-1">
-                <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#0B3D2E]">
-                  <Icon className="h-5 w-5 text-lime-300" strokeWidth={1.8} />
-                </span>
-                <p className="mt-4 font-display text-lg font-semibold text-[#0B3D2E]">{title}</p>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">{desc}</p>
+              <div key={title} className={`gs-reveal ${i === 0 ? "rounded-3xl bg-rt-deep p-8 text-rt-ondeep md:col-span-2 lg:p-10" : "border-t border-rt-rule pt-6"}`}>
+                <p className={`flex items-center gap-3 font-display font-semibold ${i === 0 ? "text-2xl text-rt-ondeep" : "text-lg text-rt-deep"}`}>
+                  <Icon className={`h-5 w-5 shrink-0 ${i === 0 ? "text-rt-accent" : "text-rt-deep2"}`} strokeWidth={1.8} /> {title}
+                </p>
+                <p className={`mt-3 leading-relaxed ${i === 0 ? "max-w-[62ch] text-base text-rt-ondeep2" : "max-w-[52ch] text-sm text-rt-ink2"}`}>{desc}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="angka" className="scroll-mt-20 border-b border-emerald-900/10 py-20">
-        <div className="mx-auto grid max-w-7xl gap-6 px-5 sm:grid-cols-2 lg:grid-cols-4">
-          {[["Warga Terdata", stats ? stats.residents.toLocaleString("id-ID") : "—"], ["Kepala Keluarga", stats ? stats.households : "—"],
-            ["Laporan Terbuka", stats ? stats.open_reports : "—"], ["Kondisi Lingkungan (dari 100)", stats ? stats.pulse : "—"]].map(([l, v], i) => (
-            <div key={l} data-testid={`impact-${i}`} className="gs-reveal rounded-3xl border border-emerald-900/10 bg-white p-7 shadow-sm">
-              <p className="font-display text-4xl font-bold tracking-tight text-[#0B3D2E]">{v}</p>
-              <p className="mt-2 text-sm text-slate-500">{l}</p>
-            </div>
-          ))}
+      <section id="angka" className="scroll-mt-20 bg-rt-paper2 py-20 lg:py-24">
+        <div className="mx-auto max-w-[1440px] px-5 lg:px-10">
+          <h2 className="gs-reveal font-display text-4xl font-bold tracking-tight text-rt-deep lg:text-5xl">Kabar warga dalam angka</h2>
+          <dl className="mt-12">
+            {[["Warga Terdata", stats ? stats.residents.toLocaleString("id-ID") : "—"], ["Kepala Keluarga", stats ? stats.households : "—"],
+              ["Laporan Terbuka", stats ? stats.open_reports : "—"], ["Kondisi Lingkungan (dari 100)", stats ? stats.pulse : "—"]].map(([l, v], i) => (
+              <div key={l} data-testid={`impact-${i}`} className="gs-reveal flex items-baseline justify-between gap-6 border-t border-rt-rule py-5">
+                <dt className="text-base font-medium text-rt-ink2">{l}</dt>
+                <dd className="font-display text-4xl font-bold tabular-nums tracking-tight text-rt-deep lg:text-5xl">{v}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
-      <section className="bg-[#0B3D2E] py-24 text-white">
-        <div className="mx-auto max-w-3xl px-5">
-          <h2 className="gs-reveal font-display text-3xl font-bold tracking-tight md:text-5xl">Mulai dari RT kita sendiri.</h2>
-          <p className="gs-reveal mt-5 text-base leading-relaxed text-emerald-100/90">
+      <section className="bg-rt-deep py-24 text-rt-ondeep lg:py-32">
+        <div className="mx-auto max-w-[1440px] px-5 lg:px-10">
+          <h2 className="gs-reveal max-w-[16ch] font-display text-4xl font-bold tracking-tight lg:text-6xl">Mulai dari RT kita sendiri.</h2>
+          <p className="gs-reveal mt-6 max-w-[58ch] text-base leading-relaxed text-rt-ondeep2">
             Lingkungan yang rapi dimulai dari warga yang saling berkabar dan pengurus yang terbuka.
             TOMBOL RT09 membantu keduanya, pelan-pelan dari satu RT.
           </p>
-          <Link data-testid="final-cta-btn" to="/login" className="mt-9 inline-flex items-center gap-2 rounded-full bg-lime-400 px-6 py-3 text-sm font-bold text-[#0B3D2E] transition-colors hover:bg-lime-300 active:scale-95">
+          <Link data-testid="final-cta-btn" to="/login" className="mt-10 inline-flex items-center gap-2 rounded-full bg-rt-accent px-6 py-3 text-sm font-bold text-rt-accentink transition-colors hover:bg-rt-limesoft active:scale-95">
             Masuk ke Layanan Warga <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       </section>
 
-      <footer className="border-t border-emerald-900/10 bg-white py-8">
-        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-5 text-xs text-slate-500 md:flex-row md:items-center md:justify-between">
-          <p>TOMBOL RT09, dibuat untuk warga RT 09</p>
-          <p>{config.community}{config.village ? `, ${config.village}` : ""}</p>
+      <footer className="bg-rt-paper py-12">
+        <div className="mx-auto max-w-[1440px] px-5 lg:px-10">
+          <p className="font-display text-3xl font-bold tracking-tight text-rt-deep">TOMBOL RT09</p>
+          <div className="mt-6 flex flex-col gap-4 border-t border-rt-rule pt-6 text-sm text-rt-muted md:flex-row md:items-center md:justify-between">
+            <p>Dibuat untuk warga RT 09{config.community ? `, ${config.community}` : ""}{config.village ? `, ${config.village}` : ""}</p>
+            <nav className="flex flex-wrap gap-x-5 gap-y-2" aria-label="Kaki halaman">
+              {NAV.map(([label, href]) => (
+                <a key={label} href={href} className="font-medium text-rt-ink2 hover:text-rt-deep">{label}</a>
+              ))}
+              <Link to="/about" className="font-medium text-rt-ink2 hover:text-rt-deep">Tentang</Link>
+              <Link to="/login" className="font-medium text-rt-ink2 hover:text-rt-deep">Masuk</Link>
+            </nav>
+          </div>
         </div>
       </footer>
 
@@ -346,7 +355,7 @@ export default function Landing() {
         aria-label={bigText ? "Kembalikan ukuran teks normal" : "Perbesar ukuran teks"}
         title={bigText ? "Ukuran teks normal" : "Perbesar teks"}
         onClick={() => setBigText((v) => !v)}
-        className="fixed bottom-5 left-5 z-50 grid h-12 w-12 place-items-center rounded-full bg-[#0B3D2E] text-white shadow-lg shadow-black/25 ring-2 ring-white transition-transform hover:scale-105 active:scale-95"
+        className="fixed bottom-5 left-5 z-50 grid h-12 w-12 place-items-center rounded-full bg-rt-deep text-rt-ondeep shadow-[0_14px_30px_-12px_var(--rt-deep3)] ring-2 ring-rt-paper transition-transform hover:scale-105 active:scale-95"
       >
         <Accessibility className="h-6 w-6" />
       </button>
