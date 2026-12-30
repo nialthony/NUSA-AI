@@ -9,8 +9,8 @@ def env_bool(name: str, default: bool = False) -> bool:
     return value.strip().lower() in {"1", "true", "yes", "on"}
 
 
-COMMUNITY_NAME = os.environ.get("COMMUNITY_NAME", "RT 09 / RW 04").strip()
-VILLAGE_NAME = os.environ.get("VILLAGE_NAME", "Desa Sukamaju").strip()
+COMMUNITY_NAME = os.environ.get("COMMUNITY_NAME", "RT09 RW 04").strip()
+VILLAGE_NAME = os.environ.get("VILLAGE_NAME", "Dalangan, Tulung, Klaten").strip()
 DEFAULT_RT = os.environ.get("DEFAULT_RT", "09").strip()
 DEFAULT_RW = os.environ.get("DEFAULT_RW", "04").strip()
 COMMUNITY_LAT = float(os.environ.get("COMMUNITY_LAT", "-6.9168"))

@@ -11,32 +11,32 @@ import { ThemeToggle } from "@/components/Shared";
 gsap.registerPlugin(ScrollTrigger);
 
 const FEATURES = [
-  { icon: Camera, title: "Laporan Cukup Pakai Foto", desc: "Lihat jalan rusak, sampah menumpuk, atau lampu jalan mati? Foto saja dari ponsel. Sistem membantu memilah jenis laporan dan seberapa mendesaknya untuk pengurus." },
-  { icon: Sparkles, title: "Asisten Warga", desc: "Bingung soal jadwal ronda, iuran, atau pengumuman terakhir? Tanya saja. Jawabannya diambil dari data dan pengumuman RT kita sendiri." },
-  { icon: Activity, title: "Kondisi Lingkungan", desc: "Skor sederhana dari 0 sampai 100 yang merangkum keadaan lingkungan: laporan warga yang masih terbuka, keamanan, kebersihan, kas, dan partisipasi warga. Makin tinggi, makin baik." },
-  { icon: Wallet, title: "Kas Terbuka untuk Warga", desc: "Uang masuk dan uang keluar tercatat rapi dan bisa dilihat semua warga. Tidak ada lagi tebak-tebakan soal kas RT." },
-  { icon: FileBarChart, title: "Laporan Bulanan Siap Rapat", desc: "Rekap kegiatan dan keuangan tersusun otomatis setiap bulan, siap dibacakan saat pertemuan warga." },
+  { icon: Camera, title: "Laporan cukup pakai foto", desc: "Jalan berlubang, tumpukan sampah, lampu mati. Foto dari ponsel lalu kirim. Laporan sampai ke pengurus sudah terpilah menurut jenis dan tingkat mendesaknya." },
+  { icon: Sparkles, title: "Tanya soal RT", desc: "Jadwal ronda kapan, iuran berapa, pengumuman terakhir apa. Tanyakan di sini. Jawabannya diambil dari data RT 09, bukan dari internet." },
+  { icon: Activity, title: "Kondisi Lingkungan", desc: "Satu angka dari 0 sampai 100. Dihitung dari laporan yang belum selesai, keamanan, kebersihan, kas, dan warga yang ikut kegiatan. Angka besar berarti keadaan lingkungan sedang baik." },
+  { icon: Wallet, title: "Catatan kas bisa dicek warga", desc: "Setiap uang masuk dan keluar dicatat pengurus di sini. Warga tinggal membuka halamannya kalau mau tahu kas dipakai untuk apa." },
+  { icon: FileBarChart, title: "Rekap bulanan untuk rapat", desc: "Kegiatan dan keuangan sebulan dirangkum otomatis. Pengurus tinggal membacakannya di pertemuan warga, tidak perlu menyusun ulang dari catatan lepas." },
 ];
 
 const PROBLEMS = [
-  { icon: MessageSquareOff, t: "Info tenggelam di grup chat", d: "Pengumuman penting kalah cepat oleh ratusan pesan. Laporan warga pun ikut hilang sebelum sempat ditangani." },
-  { icon: ClipboardList, t: "Catatan hanya di buku tulis", d: "Begitu pengurus berganti, riwayat laporan dan keputusan ikut hilang. Pengurus baru terpaksa mulai dari nol lagi." },
-  { icon: FileSpreadsheet, t: "Kas sulit dicek warga", d: "Pembukuan manual di kertas atau spreadsheet membuat warga bertanya-tanya, dan pengurus lelah menjawab satu per satu." },
+  { icon: MessageSquareOff, t: "Info tenggelam di grup chat", d: "Pengumuman kerja bakti kalah cepat sama ratusan pesan lain. Laporan warga soal drainase ikut tertimbun sebelum ada pengurus yang membaca." },
+  { icon: ClipboardList, t: "Catatan cuma ada di buku tulis", d: "Pengurus ganti, bukunya ikut pindah tangan atau hilang. Riwayat laporan dan keputusan rapat lama tidak bisa dilacak lagi." },
+  { icon: FileSpreadsheet, t: "Kas susah dicek warga", d: "Catatan kas masih di kertas. Warga yang mau tahu harus bertanya, dan pengurus menjawab pertanyaan yang sama berkali-kali." },
 ];
 
 const NAV = [
   ["Beranda", "#beranda"],
   ["Masalah", "#masalah"],
-  ["Layanan", "#solusi"],
-  ["Transparansi", "#fitur"],
-  ["Kabar Warga", "#angka"],
+  ["Cara Kerja", "#solusi"],
+  ["Fitur", "#fitur"],
+  ["Data RT", "#angka"],
 ];
 
 const TICKER = [
-  "Selamat datang di TOMBOL RT09, rumah online warga kita",
-  "Ada drainase mampet atau lampu jalan mati? Laporkan cukup pakai foto",
-  "Kas RT terbuka untuk semua warga, silakan dicek kapan saja",
-  "Pengumuman dan info kegiatan warga ada di sini, tidak tenggelam di grup chat",
+  "Lampu jalan mati atau drainase mampet, laporkan pakai foto dari ponsel",
+  "Catatan kas RT bisa dicek warga kapan saja",
+  "Pengumuman pengurus dipasang di sini, tidak ikut tenggelam di grup chat",
+  "Jadwal kegiatan dan ronda bisa dilihat setelah masuk",
 ];
 
 export default function Landing() {
@@ -79,9 +79,9 @@ export default function Landing() {
   }, []);
 
   const statCards = [
-    ["Warga Terdata", stats ? stats.residents.toLocaleString("id-ID") : "—"],
-    ["Kepala Keluarga", stats ? stats.households : "—"],
-    ["Laporan Terbuka", stats ? stats.open_reports : "—"],
+    ["Warga terdata", stats ? stats.residents.toLocaleString("id-ID") : "—"],
+    ["Kepala keluarga", stats ? stats.households : "—"],
+    ["Laporan terbuka", stats ? stats.open_reports : "—"],
     ["Kondisi Lingkungan", stats ? `${stats.pulse}/100` : "—"],
   ];
 
@@ -166,27 +166,28 @@ export default function Landing() {
       <section className="gs-hero border-b border-rt-rule">
         <div className="mx-auto grid max-w-[1440px] lg:min-h-[640px] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           <div className="flex flex-col justify-center px-5 py-12 lg:px-10 lg:py-16">
-            <h1 className="gs-hero-item max-w-[14ch] font-display text-5xl font-bold leading-[1.02] tracking-tight text-rt-heading lg:text-6xl">
-              RT guyub, urusan warga jadi mudah
+            <h1 className="gs-hero-item font-display text-5xl font-bold leading-[1.02] tracking-tight text-rt-heading lg:text-[2.9rem]">
+              <span className="block">TOMBOL RT09 RW 04</span>
+              <span className="mt-2 block text-3xl font-semibold tracking-normal lg:text-4xl">Dalangan, Tulung, Klaten</span>
             </h1>
             <p className="gs-hero-item mt-5 max-w-[46ch] text-base leading-relaxed text-rt-ink2">
-              Laporkan masalah pakai foto, cek kas, dan baca pengumuman RT.
+              Lampu jalan mati atau drainase mampet, laporkan pakai foto. Kas dan pengumuman RT juga ada di sini.
             </p>
             <div className="gs-hero-item mt-7 flex flex-wrap gap-3">
               <Link data-testid="hero-demo-btn" to="/login" className="inline-flex items-center gap-2 rounded-full bg-rt-accent px-6 py-3 text-sm font-bold text-rt-accentink shadow-[0_14px_30px_-16px_var(--rt-deep)] transition-colors hover:bg-rt-limesoft active:scale-95">
-                Masuk ke Layanan Warga <ArrowRight className="h-4 w-4" />
+                Masuk dan buat laporan <ArrowRight className="h-4 w-4" />
               </Link>
               <a data-testid="hero-how-btn" href="#solusi" className="inline-flex items-center gap-2 rounded-full border border-rt-heading px-6 py-3 text-sm font-bold text-rt-heading transition-colors hover:bg-rt-paper2">
-                Lihat Cara Kerjanya
+                Cara kerjanya
               </a>
             </div>
             {!BACKEND_CONFIGURED && (
               <p data-testid="backend-offline-note" className="mt-6 max-w-[52ch] rounded-xl bg-rt-warnbg px-4 py-3 text-sm leading-relaxed text-rt-warnink">
-                Halaman contoh: data dan login belum tersambung ke sistem RT, jadi angka di sini hanya contoh tampilan.
+                Data dan login belum tersambung. Angka yang tampil di halaman ini contoh saja.
               </p>
             )}
             <div className="gs-hero-item mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-rt-muted">
-              {["Tidak perlu instal aplikasi", "Bisa dibuka dari ponsel", "Gratis untuk warga"].map((t) => (
+              {["Tidak perlu instal aplikasi", "Gratis untuk warga"].map((t) => (
                 <span key={t} className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-rt-icon" /> {t}</span>
               ))}
             </div>
@@ -201,7 +202,7 @@ export default function Landing() {
                 ))}
               </dl>
               <p className="mt-4 text-xs font-medium text-rt-muted">
-                {stats ? "Angka terbaru dari data RT" : "Contoh tampilan"}
+                {stats ? "Diambil langsung dari data RT 09" : "Contoh tampilan"}
               </p>
             </div>
           </div>
@@ -214,7 +215,7 @@ export default function Landing() {
             />
             <figcaption className="absolute bottom-5 left-5 rounded-xl bg-rt-deep px-4 py-3 text-rt-ondeep shadow-[0_14px_30px_-16px_var(--rt-deep3)]">
               <span className="block font-display text-sm font-bold">{config.community || "RT 09"}</span>
-              <span className="block text-xs text-rt-ondeep2">{config.village || "Untuk warga, oleh warga"}</span>
+              <span className="block text-xs text-rt-ondeep2">{config.village || "Warga RT 09"}</span>
             </figcaption>
           </figure>
         </div>
@@ -231,15 +232,14 @@ export default function Landing() {
               Laporan soal drainase sedang naik. Ada baiknya saluran air dicek minggu ini, sebelum hujan deras datang.
             </p>
             <p className="mt-3 max-w-[58ch] text-sm leading-relaxed text-rt-ondeep2">
-              Ada masalah di lingkungan? Laporkan cukup dengan foto. Mau mengecek kas, membaca pengumuman,
-              atau melihat jadwal kegiatan? Semua ada di sini, terbuka untuk semua warga.
+              Warga yang menemukan masalah tinggal memotret dan mengirimnya. Catatan kas dan pengumuman pengurus juga dipasang di sini.
             </p>
           </div>
           <div className="gs-reveal flex items-end gap-8 lg:justify-end">
             <div>
               <p className="text-sm font-medium text-rt-ondeep2">Kondisi Lingkungan</p>
               <p className="font-display text-6xl font-bold leading-none tabular-nums">{stats ? stats.pulse : "—"}<span className="text-2xl font-semibold text-rt-ondeep2">/100</span></p>
-              <p className="mt-2 max-w-[26ch] text-xs leading-snug text-rt-ondeep2">Skor dari laporan yang masih terbuka, keamanan, kebersihan, dan partisipasi warga.</p>
+              <p className="mt-2 max-w-[26ch] text-xs leading-snug text-rt-ondeep2">Dihitung dari laporan yang belum selesai, keamanan, kebersihan, dan keikutsertaan warga.</p>
             </div>
             <div className="gs-bars flex h-24 items-end gap-1.5" aria-hidden="true">
               {[62, 70, 66, 78, 74, 82, 79, 87].map((h, i) => (
@@ -253,7 +253,7 @@ export default function Landing() {
       <section id="masalah" className="scroll-mt-20 py-20 lg:py-28">
         <div className="mx-auto max-w-[1440px] px-5 lg:px-10">
           <h2 className="gs-reveal max-w-[22ch] font-display text-4xl font-bold tracking-tight text-rt-heading lg:text-5xl">
-            Yang sering terjadi, urusan RT tercecer di mana-mana
+            Yang bikin repot di RT biasanya ini
           </h2>
           <div className="mt-14">
             {PROBLEMS.map(({ icon: Icon, t, d }) => (
@@ -270,13 +270,13 @@ export default function Landing() {
 
       <section id="solusi" className="scroll-mt-20 bg-rt-paper2 py-20 lg:py-28">
         <div className="mx-auto max-w-[1440px] px-5 lg:px-10">
-          <h2 className="gs-reveal max-w-[24ch] font-display text-4xl font-bold tracking-tight text-rt-heading lg:text-5xl">Cara kerjanya, dari laporan warga sampai beres ditangani</h2>
+          <h2 className="gs-reveal max-w-[24ch] font-display text-4xl font-bold tracking-tight text-rt-heading lg:text-5xl">Dari foto laporan sampai masalahnya beres</h2>
           <ol className="mt-14 grid gap-10 md:grid-cols-2 lg:grid-cols-4">
             {[
-              ["Laporkan", "Foto masalahnya dari ponsel, lalu kirim. Selesai, tidak sampai semenit."],
-              ["Dipilah otomatis", "Sistem mengenali jenis laporan dan seberapa mendesaknya, lalu meneruskannya ke pengurus."],
-              ["Ditentukan urutannya", "Pengurus melihat mana yang paling mendesak, dibantu ringkasan kondisi lingkungan."],
-              ["Ditangani dan dikabari", "Setelah beres, warga mendapat kabar. Semua tercatat dan bisa dicek lagi kapan pun."],
+              ["Warga memotret", "Foto masalahnya lalu kirim dari ponsel. Biasanya tidak sampai semenit."],
+              ["Laporan dipilah", "Sistem menandai jenis laporan dan mana yang mendesak, lalu meneruskannya ke pengurus."],
+              ["Pengurus menentukan urutan", "Yang paling mendesak dikerjakan dulu. Ringkasan Kondisi Lingkungan membantu pengurus melihat gambaran besarnya."],
+              ["Warga dikabari", "Kalau sudah beres, pelapor dapat kabar. Laporannya tetap tersimpan dan bisa dibuka lagi."],
             ].map(([t, d]) => (
               <li key={t} className="gs-reveal border-t-2 border-rt-heading pt-5">
                 <p className="font-display text-lg font-semibold text-rt-heading">{t}</p>
@@ -289,7 +289,7 @@ export default function Landing() {
 
       <section id="fitur" className="scroll-mt-20 py-20 lg:py-28">
         <div className="mx-auto max-w-[1440px] px-5 lg:px-10">
-          <h2 className="gs-reveal max-w-[20ch] font-display text-4xl font-bold tracking-tight text-rt-heading lg:text-5xl">Semua kebutuhan RT, satu tempat</h2>
+          <h2 className="gs-reveal max-w-[20ch] font-display text-4xl font-bold tracking-tight text-rt-heading lg:text-5xl">Yang bisa dilakukan warga di sini</h2>
           <div className="mt-14 grid gap-x-10 gap-y-12 md:grid-cols-2">
             {FEATURES.map(({ icon: Icon, title, desc }, i) => (
               <div key={title} className={`gs-reveal ${i === 0 ? "rounded-3xl bg-rt-deep p-8 text-rt-ondeep md:col-span-2 lg:p-10" : "border-t border-rt-rule pt-6"}`}>
@@ -305,10 +305,10 @@ export default function Landing() {
 
       <section id="angka" className="scroll-mt-20 bg-rt-paper2 py-20 lg:py-24">
         <div className="mx-auto max-w-[1440px] px-5 lg:px-10">
-          <h2 className="gs-reveal font-display text-4xl font-bold tracking-tight text-rt-heading lg:text-5xl">Kabar warga dalam angka</h2>
+          <h2 className="gs-reveal font-display text-4xl font-bold tracking-tight text-rt-heading lg:text-5xl">Data RT 09 saat ini</h2>
           <dl className="mt-12">
-            {[["Warga Terdata", stats ? stats.residents.toLocaleString("id-ID") : "—"], ["Kepala Keluarga", stats ? stats.households : "—"],
-              ["Laporan Terbuka", stats ? stats.open_reports : "—"], ["Kondisi Lingkungan (dari 100)", stats ? stats.pulse : "—"]].map(([l, v], i) => (
+            {[["Warga terdata", stats ? stats.residents.toLocaleString("id-ID") : "—"], ["Kepala keluarga", stats ? stats.households : "—"],
+              ["Laporan terbuka", stats ? stats.open_reports : "—"], ["Kondisi Lingkungan (dari 100)", stats ? stats.pulse : "—"]].map(([l, v], i) => (
               <div key={l} data-testid={`impact-${i}`} className="gs-reveal flex items-baseline justify-between gap-6 border-t border-rt-rule py-5">
                 <dt className="text-base font-medium text-rt-ink2">{l}</dt>
                 <dd className="font-display text-4xl font-bold tabular-nums tracking-tight text-rt-heading lg:text-5xl">{v}</dd>
@@ -320,13 +320,12 @@ export default function Landing() {
 
       <section className="bg-rt-deep py-24 text-rt-ondeep lg:py-32">
         <div className="mx-auto max-w-[1440px] px-5 lg:px-10">
-          <h2 className="gs-reveal max-w-[16ch] font-display text-4xl font-bold tracking-tight lg:text-6xl">Mulai dari RT kita sendiri.</h2>
+          <h2 className="gs-reveal max-w-[16ch] font-display text-4xl font-bold tracking-tight lg:text-6xl">Laporan berikutnya, kirim lewat sini</h2>
           <p className="gs-reveal mt-6 max-w-[58ch] text-base leading-relaxed text-rt-ondeep2">
-            Lingkungan yang rapi dimulai dari warga yang saling berkabar dan pengurus yang terbuka.
-            TOMBOL RT09 membantu keduanya, pelan-pelan dari satu RT.
+            Tidak harus langsung semua warga pakai. Mulai saja dari laporan berikutnya, lalu biasakan cek kas dan pengumuman di sini.
           </p>
           <Link data-testid="final-cta-btn" to="/login" className="mt-10 inline-flex items-center gap-2 rounded-full bg-rt-accent px-6 py-3 text-sm font-bold text-rt-accentink transition-colors hover:bg-rt-limesoft active:scale-95">
-            Masuk ke Layanan Warga <ArrowRight className="h-4 w-4" />
+            Masuk dan buat laporan <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       </section>
@@ -335,7 +334,7 @@ export default function Landing() {
         <div className="mx-auto max-w-[1440px] px-5 lg:px-10">
           <p className="font-display text-3xl font-bold tracking-tight text-rt-heading">TOMBOL RT09</p>
           <div className="mt-6 flex flex-col gap-4 border-t border-rt-rule pt-6 text-sm text-rt-muted md:flex-row md:items-center md:justify-between">
-            <p>Dibuat untuk warga RT 09{config.community ? `, ${config.community}` : ""}{config.village ? `, ${config.village}` : ""}</p>
+            <p>Untuk warga {config.community || "RT 09"}{config.village ? `, ${config.village}` : ""}</p>
             <nav className="flex flex-wrap gap-x-5 gap-y-2" aria-label="Kaki halaman">
               {NAV.map(([label, href]) => (
                 <a key={label} href={href} className="font-medium text-rt-ink2 hover:text-rt-heading">{label}</a>

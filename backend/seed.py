@@ -16,7 +16,7 @@ NAMES = ["Budi Santoso", "Siti Rahma", "Andi Pratama", "Dewi Lestari", "Rizky Ma
          "Dimas Ardiansyah", "Sri Wahyuni", "Yusuf Hakim", "Rina Marlina", "Tono Wijaya", "Kartika Dewi",
          "Bambang Sutrisno", "Melati Anggraini", "Iwan Setiadi", "Putri Amelia", "Hasan Basri", "Wulan Sari"]
 
-STREETS = ["Jl. Mawar", "Jl. Melati", "Jl. Kenanga", "Jl. Anggrek", "Jl. Cempaka", "Gang Sukamaju"]
+STREETS = ["Jl. Mawar", "Jl. Melati", "Jl. Kenanga", "Jl. Anggrek", "Jl. Cempaka", "Gang Dalangan"]
 
 REPORT_SEEDS = [
     ("Lampu jalan mati di depan pos ronda", "Penerangan", "Lampu Jalan Mati", "HIGH"),
@@ -182,7 +182,7 @@ async def seed(db: AsyncSession):
 
     for i, (name, typ, part, target) in enumerate(ACTIVITIES):
         db.add(Activity(name=name, type=typ, date=now - timedelta(days=i * 11),
-                        location=f"Balai RT 09" if i % 2 == 0 else "Lapangan Sukamaju",
+                        location=f"Balai RT 09" if i % 2 == 0 else "Lapangan Dalangan",
                         participants=part, target_participants=target,
                         notes=f"Kegiatan {name.lower()} diikuti {part} warga RT 09 / RW 04."))
 

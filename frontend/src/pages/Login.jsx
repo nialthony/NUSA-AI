@@ -104,17 +104,17 @@ export default function Login() {
           <span className="font-display text-lg font-semibold tracking-tight">TOMBOL RT09</span>
         </Link>
         <div>
-          <p className="text-sm font-semibold text-rt-accent">Selamat datang, warga RT 09</p>
+          <p className="text-sm font-semibold text-rt-accent">Untuk warga dan pengurus RT 09</p>
           <h1 className="mt-4 max-w-[16ch] font-display text-5xl font-bold leading-[1.05] tracking-tight">
-            Urusan RT lebih rapi, warga lebih tenang.
+            Di sini warga melapor dan pengurus mencatat
           </h1>
           <p className="mt-5 max-w-[46ch] text-base leading-relaxed text-rt-ondeep2">
-            Masuk untuk mengirim laporan, mengecek kas, membaca pengumuman, atau membantu mengurus kegiatan RT sesuai peran Anda.
+            Warga bisa mengirim laporan dan melihat catatan kas. Pengurus masuk dengan akun yang sama untuk menindaklanjuti laporan dan memasang pengumuman.
           </p>
         </div>
         <div>
           <img src={`${process.env.PUBLIC_URL || ""}/hero-sawah.webp`} alt="Sawah terasering hijau dengan gunung berkabut di pagi hari" className="h-44 w-full rounded-2xl object-cover object-[center_38%]" />
-          <p className="mt-4 text-xs text-rt-ondeep2">Akses aman berbasis peran untuk warga dan pengurus.</p>
+          <p className="mt-4 text-xs text-rt-ondeep2">Yang bisa dibuka tiap akun mengikuti perannya, warga atau pengurus.</p>
         </div>
       </div>
 
@@ -127,7 +127,7 @@ export default function Login() {
         </div>
         <div className="mx-auto w-full max-w-md">
           <h2 className="font-display text-4xl font-bold tracking-tight text-rt-heading">Masuk ke TOMBOL RT09</h2>
-          <p className="mt-2 text-sm text-rt-muted">Gunakan akun komunitas Anda atau masuk dengan Google.</p>
+          <p className="mt-2 text-sm text-rt-muted">{googleClientId ? "Masuk pakai Google atau email yang sudah didaftarkan." : "Masuk pakai email yang sudah didaftarkan pengurus."}</p>
           {!BACKEND_CONFIGURED && (
             <p data-testid="login-backend-offline" role="alert" className="mt-4 rounded-xl bg-rt-warnbg px-3 py-2.5 text-sm leading-relaxed text-rt-warnink">{BACKEND_OFFLINE_MESSAGE}</p>
           )}
@@ -140,7 +140,7 @@ export default function Login() {
           )}
 
           <div className="my-7 flex items-center gap-3 text-xs text-rt-muted">
-            <span className="h-px flex-1 bg-rt-rule" /> atau gunakan email <span className="h-px flex-1 bg-rt-rule" />
+            <span className="h-px flex-1 bg-rt-rule" /> atau pakai email <span className="h-px flex-1 bg-rt-rule" />
           </div>
 
           <form onSubmit={submit} className="space-y-4">
@@ -156,7 +156,7 @@ export default function Login() {
               <label htmlFor="password" className="flex items-center gap-1.5 text-sm font-medium text-rt-ink2"><ShieldCheck className="h-3.5 w-3.5" /> Kata Sandi</label>
               <input
                 id="password" data-testid="login-password-input" type="password" value={password} autoComplete="current-password" required
-                onChange={(e) => setPassword(e.target.value)} placeholder="Masukkan kata sandi"
+                onChange={(e) => setPassword(e.target.value)} placeholder="Kata sandi akun Anda"
                 className="mt-1.5 w-full rounded-xl border border-rt-rule bg-rt-paper px-3.5 py-3 text-base outline-none transition-colors focus:border-rt-heading2 focus:ring-2 focus:ring-rt-limesoft"
               />
             </div>
@@ -165,13 +165,13 @@ export default function Login() {
               data-testid="login-submit-btn" type="submit" disabled={loading || googleLoading}
               className="flex w-full items-center justify-center gap-2 rounded-full bg-rt-deep px-5 py-3 text-sm font-bold text-rt-ondeep transition-colors hover:bg-rt-deep2 active:scale-95 disabled:opacity-60"
             >
-              {loading && <Loader2 className="h-4 w-4 animate-spin" />} Masuk dengan Email
+              {loading && <Loader2 className="h-4 w-4 animate-spin" />} Masuk
             </button>
           </form>
 
           {!googleClientId && (
             <p className="mt-6 flex items-start gap-2 rounded-xl bg-rt-paper2 px-3 py-2.5 text-xs leading-relaxed text-rt-ink2">
-              <Chrome className="mt-0.5 h-4 w-4 shrink-0" /> Login Google belum diaktifkan oleh administrator. Anda tetap dapat masuk menggunakan akun email komunitas.
+              <Chrome className="mt-0.5 h-4 w-4 shrink-0" /> Masuk pakai Google belum dibuka pengurus. Pakai email saja dulu.
             </p>
           )}
         </div>

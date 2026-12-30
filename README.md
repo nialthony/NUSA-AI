@@ -269,8 +269,8 @@ JWT_SECRET=replace-with-a-long-random-development-secret
 CORS_ORIGINS=http://localhost:3000
 
 # Community identity
-COMMUNITY_NAME=RT 09 / RW 04
-VILLAGE_NAME=Desa Sukamaju
+COMMUNITY_NAME=RT09 RW 04
+VILLAGE_NAME=Dalangan, Tulung, Klaten
 DEFAULT_RT=09
 DEFAULT_RW=04
 
