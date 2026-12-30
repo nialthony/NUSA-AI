@@ -11,7 +11,7 @@ export const ThemeToggle = ({ className = "" }) => {
       onClick={toggle}
       aria-label={dark ? "Aktifkan mode terang" : "Aktifkan mode gelap"}
       title={dark ? "Mode terang" : "Mode gelap"}
-      className={`grid h-9 w-9 place-items-center rounded-full border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 ${className}`}
+      className={`grid h-9 w-9 place-items-center rounded-full border border-rt-rule bg-rt-paper2 text-rt-ink2 transition-colors hover:bg-rt-paper3 hover:text-rt-ink ${className}`}
     >
       {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
     </button>

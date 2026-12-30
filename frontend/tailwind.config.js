@@ -20,7 +20,7 @@ module.exports = {
         rt: {
           paper: 'var(--color-paper)', paper2: 'var(--color-paper-2)', paper3: 'var(--color-paper-3)',
           ink: 'var(--color-ink)', ink2: 'var(--color-ink-2)', muted: 'var(--color-muted)', rule: 'var(--color-rule)',
-          deep: 'var(--rt-deep)', deep2: 'var(--rt-deep-2)', deep3: 'var(--rt-deep-3)',
+          deep: 'var(--rt-deep)', heading: 'var(--rt-heading)', icon: 'var(--rt-icon)', deep2: 'var(--rt-deep-2)', deep3: 'var(--rt-deep-3)',
           ondeep: 'var(--rt-on-deep)', ondeep2: 'var(--rt-on-deep-2)',
           accent: 'var(--color-accent)', accentink: 'var(--color-accent-ink)', limesoft: 'var(--rt-lime-soft)',
           warnbg: 'var(--rt-warn-bg)', warnink: 'var(--rt-warn-ink)',

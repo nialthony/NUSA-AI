@@ -120,13 +120,13 @@ export default function Login() {
 
       <div className="flex min-h-screen flex-col justify-center px-6 py-12 lg:px-16">
         <div className="mb-8 flex items-center justify-between lg:justify-end">
-          <Link data-testid="login-back-link" to="/" className="inline-flex items-center gap-2 text-sm font-medium text-rt-muted hover:text-rt-deep lg:hidden">
+          <Link data-testid="login-back-link" to="/" className="inline-flex items-center gap-2 text-sm font-medium text-rt-muted hover:text-rt-heading lg:hidden">
             <ArrowLeft className="h-4 w-4" /> Beranda
           </Link>
           <ThemeToggle />
         </div>
         <div className="mx-auto w-full max-w-md">
-          <h2 className="font-display text-4xl font-bold tracking-tight text-rt-deep">Masuk ke TOMBOL RT09</h2>
+          <h2 className="font-display text-4xl font-bold tracking-tight text-rt-heading">Masuk ke TOMBOL RT09</h2>
           <p className="mt-2 text-sm text-rt-muted">Gunakan akun komunitas Anda atau masuk dengan Google.</p>
           {!BACKEND_CONFIGURED && (
             <p data-testid="login-backend-offline" role="alert" className="mt-4 rounded-xl bg-rt-warnbg px-3 py-2.5 text-sm leading-relaxed text-rt-warnink">{BACKEND_OFFLINE_MESSAGE}</p>
@@ -149,7 +149,7 @@ export default function Login() {
               <input
                 id="email" data-testid="login-email-input" type="email" value={email} autoComplete="email" required
                 onChange={(e) => setEmail(e.target.value)} placeholder="nama@komunitas.id"
-                className="mt-1.5 w-full rounded-xl border border-rt-rule bg-rt-paper px-3.5 py-3 text-base outline-none transition-colors focus:border-rt-deep2 focus:ring-2 focus:ring-rt-limesoft"
+                className="mt-1.5 w-full rounded-xl border border-rt-rule bg-rt-paper px-3.5 py-3 text-base outline-none transition-colors focus:border-rt-heading2 focus:ring-2 focus:ring-rt-limesoft"
               />
             </div>
             <div>
@@ -157,7 +157,7 @@ export default function Login() {
               <input
                 id="password" data-testid="login-password-input" type="password" value={password} autoComplete="current-password" required
                 onChange={(e) => setPassword(e.target.value)} placeholder="Masukkan kata sandi"
-                className="mt-1.5 w-full rounded-xl border border-rt-rule bg-rt-paper px-3.5 py-3 text-base outline-none transition-colors focus:border-rt-deep2 focus:ring-2 focus:ring-rt-limesoft"
+                className="mt-1.5 w-full rounded-xl border border-rt-rule bg-rt-paper px-3.5 py-3 text-base outline-none transition-colors focus:border-rt-heading2 focus:ring-2 focus:ring-rt-limesoft"
               />
             </div>
             {error && <p data-testid="login-error" role="alert" className="rounded-xl bg-rt-errorbg px-3 py-2 text-sm text-rt-errorink">{error}</p>}

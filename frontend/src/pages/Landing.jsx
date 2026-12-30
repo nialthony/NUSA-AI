@@ -111,7 +111,7 @@ export default function Landing() {
           <Link to="/" data-testid="landing-logo" className="flex items-center gap-2.5">
             <NusaLogo className="h-10 w-10" />
             <span className="leading-tight">
-              <span className="block font-display text-base font-bold tracking-tight text-rt-deep">TOMBOL RT09</span>
+              <span className="block font-display text-base font-bold tracking-tight text-rt-heading">TOMBOL RT09</span>
               <span className="block text-xs text-rt-muted">{config.community}{config.village ? `, ${config.village}` : ""}</span>
             </span>
           </Link>
@@ -122,13 +122,13 @@ export default function Landing() {
                 href={href}
                 data-testid={`landing-nav-${i}`}
                 className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
-                  i === 0 ? "bg-rt-accent text-rt-accentink" : "text-rt-ink2 hover:bg-rt-paper2 hover:text-rt-deep"
+                  i === 0 ? "bg-rt-accent text-rt-accentink" : "text-rt-ink2 hover:bg-rt-paper2 hover:text-rt-heading"
                 }`}
               >
                 {label}
               </a>
             ))}
-            <Link data-testid="landing-about-link" to="/about" className="rounded-full px-3.5 py-1.5 text-sm font-medium text-rt-ink2 transition-colors hover:bg-rt-paper2 hover:text-rt-deep">
+            <Link data-testid="landing-about-link" to="/about" className="rounded-full px-3.5 py-1.5 text-sm font-medium text-rt-ink2 transition-colors hover:bg-rt-paper2 hover:text-rt-heading">
               Tentang
             </Link>
           </nav>
@@ -142,7 +142,7 @@ export default function Landing() {
               aria-label={menuOpen ? "Tutup menu" : "Buka menu"}
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen((v) => !v)}
-              className="grid h-9 w-9 place-items-center rounded-full border border-rt-rule text-rt-deep lg:hidden"
+              className="grid h-9 w-9 place-items-center rounded-full border border-rt-rule text-rt-heading lg:hidden"
             >
               {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -166,7 +166,7 @@ export default function Landing() {
       <section className="gs-hero border-b border-rt-rule">
         <div className="mx-auto grid max-w-[1440px] lg:min-h-[640px] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           <div className="flex flex-col justify-center px-5 py-12 lg:px-10 lg:py-16">
-            <h1 className="gs-hero-item max-w-[14ch] font-display text-5xl font-bold leading-[1.02] tracking-tight text-rt-deep lg:text-6xl">
+            <h1 className="gs-hero-item max-w-[14ch] font-display text-5xl font-bold leading-[1.02] tracking-tight text-rt-heading lg:text-6xl">
               RT guyub, urusan warga jadi mudah
             </h1>
             <p className="gs-hero-item mt-5 max-w-[46ch] text-base leading-relaxed text-rt-ink2">
@@ -176,7 +176,7 @@ export default function Landing() {
               <Link data-testid="hero-demo-btn" to="/login" className="inline-flex items-center gap-2 rounded-full bg-rt-accent px-6 py-3 text-sm font-bold text-rt-accentink shadow-[0_14px_30px_-16px_var(--rt-deep)] transition-colors hover:bg-rt-limesoft active:scale-95">
                 Masuk ke Layanan Warga <ArrowRight className="h-4 w-4" />
               </Link>
-              <a data-testid="hero-how-btn" href="#solusi" className="inline-flex items-center gap-2 rounded-full border border-rt-deep px-6 py-3 text-sm font-bold text-rt-deep transition-colors hover:bg-rt-paper2">
+              <a data-testid="hero-how-btn" href="#solusi" className="inline-flex items-center gap-2 rounded-full border border-rt-heading px-6 py-3 text-sm font-bold text-rt-heading transition-colors hover:bg-rt-paper2">
                 Lihat Cara Kerjanya
               </a>
             </div>
@@ -187,7 +187,7 @@ export default function Landing() {
             )}
             <div className="gs-hero-item mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-rt-muted">
               {["Tidak perlu instal aplikasi", "Bisa dibuka dari ponsel", "Gratis untuk warga"].map((t) => (
-                <span key={t} className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-rt-deep2" /> {t}</span>
+                <span key={t} className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-rt-icon" /> {t}</span>
               ))}
             </div>
 
@@ -195,7 +195,7 @@ export default function Landing() {
               <dl className="grid grid-cols-2 gap-x-8 gap-y-5 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
                 {statCards.map(([label, value]) => (
                   <div key={label} className="gs-stat-card">
-                    <dd className="font-display text-3xl font-bold leading-none tabular-nums text-rt-deep">{value}</dd>
+                    <dd className="font-display text-3xl font-bold leading-none tabular-nums text-rt-heading">{value}</dd>
                     <dt className="mt-1.5 text-xs font-medium text-rt-muted">{label}</dt>
                   </div>
                 ))}
@@ -252,13 +252,13 @@ export default function Landing() {
 
       <section id="masalah" className="scroll-mt-20 py-20 lg:py-28">
         <div className="mx-auto max-w-[1440px] px-5 lg:px-10">
-          <h2 className="gs-reveal max-w-[22ch] font-display text-4xl font-bold tracking-tight text-rt-deep lg:text-5xl">
+          <h2 className="gs-reveal max-w-[22ch] font-display text-4xl font-bold tracking-tight text-rt-heading lg:text-5xl">
             Yang sering terjadi, urusan RT tercecer di mana-mana
           </h2>
           <div className="mt-14">
             {PROBLEMS.map(({ icon: Icon, t, d }) => (
               <div key={t} className="gs-reveal grid gap-3 border-t border-rt-rule py-8 md:grid-cols-[minmax(0,4fr)_minmax(0,6fr)] md:gap-10">
-                <p className="flex items-start gap-3 font-display text-xl font-semibold text-rt-deep">
+                <p className="flex items-start gap-3 font-display text-xl font-semibold text-rt-heading">
                   <Icon className="mt-1 h-5 w-5 shrink-0 text-rt-alert" strokeWidth={1.8} /> {t}
                 </p>
                 <p className="max-w-[62ch] text-base leading-relaxed text-rt-ink2">{d}</p>
@@ -270,7 +270,7 @@ export default function Landing() {
 
       <section id="solusi" className="scroll-mt-20 bg-rt-paper2 py-20 lg:py-28">
         <div className="mx-auto max-w-[1440px] px-5 lg:px-10">
-          <h2 className="gs-reveal max-w-[24ch] font-display text-4xl font-bold tracking-tight text-rt-deep lg:text-5xl">Cara kerjanya, dari laporan warga sampai beres ditangani</h2>
+          <h2 className="gs-reveal max-w-[24ch] font-display text-4xl font-bold tracking-tight text-rt-heading lg:text-5xl">Cara kerjanya, dari laporan warga sampai beres ditangani</h2>
           <ol className="mt-14 grid gap-10 md:grid-cols-2 lg:grid-cols-4">
             {[
               ["Laporkan", "Foto masalahnya dari ponsel, lalu kirim. Selesai, tidak sampai semenit."],
@@ -278,8 +278,8 @@ export default function Landing() {
               ["Ditentukan urutannya", "Pengurus melihat mana yang paling mendesak, dibantu ringkasan kondisi lingkungan."],
               ["Ditangani dan dikabari", "Setelah beres, warga mendapat kabar. Semua tercatat dan bisa dicek lagi kapan pun."],
             ].map(([t, d]) => (
-              <li key={t} className="gs-reveal border-t-2 border-rt-deep pt-5">
-                <p className="font-display text-lg font-semibold text-rt-deep">{t}</p>
+              <li key={t} className="gs-reveal border-t-2 border-rt-heading pt-5">
+                <p className="font-display text-lg font-semibold text-rt-heading">{t}</p>
                 <p className="mt-2 max-w-[38ch] text-sm leading-relaxed text-rt-ink2">{d}</p>
               </li>
             ))}
@@ -289,12 +289,12 @@ export default function Landing() {
 
       <section id="fitur" className="scroll-mt-20 py-20 lg:py-28">
         <div className="mx-auto max-w-[1440px] px-5 lg:px-10">
-          <h2 className="gs-reveal max-w-[20ch] font-display text-4xl font-bold tracking-tight text-rt-deep lg:text-5xl">Semua kebutuhan RT, satu tempat</h2>
+          <h2 className="gs-reveal max-w-[20ch] font-display text-4xl font-bold tracking-tight text-rt-heading lg:text-5xl">Semua kebutuhan RT, satu tempat</h2>
           <div className="mt-14 grid gap-x-10 gap-y-12 md:grid-cols-2">
             {FEATURES.map(({ icon: Icon, title, desc }, i) => (
               <div key={title} className={`gs-reveal ${i === 0 ? "rounded-3xl bg-rt-deep p-8 text-rt-ondeep md:col-span-2 lg:p-10" : "border-t border-rt-rule pt-6"}`}>
-                <p className={`flex items-center gap-3 font-display font-semibold ${i === 0 ? "text-2xl text-rt-ondeep" : "text-lg text-rt-deep"}`}>
-                  <Icon className={`h-5 w-5 shrink-0 ${i === 0 ? "text-rt-accent" : "text-rt-deep2"}`} strokeWidth={1.8} /> {title}
+                <p className={`flex items-center gap-3 font-display font-semibold ${i === 0 ? "text-2xl text-rt-ondeep" : "text-lg text-rt-heading"}`}>
+                  <Icon className={`h-5 w-5 shrink-0 ${i === 0 ? "text-rt-accent" : "text-rt-icon"}`} strokeWidth={1.8} /> {title}
                 </p>
                 <p className={`mt-3 leading-relaxed ${i === 0 ? "max-w-[62ch] text-base text-rt-ondeep2" : "max-w-[52ch] text-sm text-rt-ink2"}`}>{desc}</p>
               </div>
@@ -305,13 +305,13 @@ export default function Landing() {
 
       <section id="angka" className="scroll-mt-20 bg-rt-paper2 py-20 lg:py-24">
         <div className="mx-auto max-w-[1440px] px-5 lg:px-10">
-          <h2 className="gs-reveal font-display text-4xl font-bold tracking-tight text-rt-deep lg:text-5xl">Kabar warga dalam angka</h2>
+          <h2 className="gs-reveal font-display text-4xl font-bold tracking-tight text-rt-heading lg:text-5xl">Kabar warga dalam angka</h2>
           <dl className="mt-12">
             {[["Warga Terdata", stats ? stats.residents.toLocaleString("id-ID") : "—"], ["Kepala Keluarga", stats ? stats.households : "—"],
               ["Laporan Terbuka", stats ? stats.open_reports : "—"], ["Kondisi Lingkungan (dari 100)", stats ? stats.pulse : "—"]].map(([l, v], i) => (
               <div key={l} data-testid={`impact-${i}`} className="gs-reveal flex items-baseline justify-between gap-6 border-t border-rt-rule py-5">
                 <dt className="text-base font-medium text-rt-ink2">{l}</dt>
-                <dd className="font-display text-4xl font-bold tabular-nums tracking-tight text-rt-deep lg:text-5xl">{v}</dd>
+                <dd className="font-display text-4xl font-bold tabular-nums tracking-tight text-rt-heading lg:text-5xl">{v}</dd>
               </div>
             ))}
           </dl>
@@ -333,15 +333,15 @@ export default function Landing() {
 
       <footer className="bg-rt-paper py-12">
         <div className="mx-auto max-w-[1440px] px-5 lg:px-10">
-          <p className="font-display text-3xl font-bold tracking-tight text-rt-deep">TOMBOL RT09</p>
+          <p className="font-display text-3xl font-bold tracking-tight text-rt-heading">TOMBOL RT09</p>
           <div className="mt-6 flex flex-col gap-4 border-t border-rt-rule pt-6 text-sm text-rt-muted md:flex-row md:items-center md:justify-between">
             <p>Dibuat untuk warga RT 09{config.community ? `, ${config.community}` : ""}{config.village ? `, ${config.village}` : ""}</p>
             <nav className="flex flex-wrap gap-x-5 gap-y-2" aria-label="Kaki halaman">
               {NAV.map(([label, href]) => (
-                <a key={label} href={href} className="font-medium text-rt-ink2 hover:text-rt-deep">{label}</a>
+                <a key={label} href={href} className="font-medium text-rt-ink2 hover:text-rt-heading">{label}</a>
               ))}
-              <Link to="/about" className="font-medium text-rt-ink2 hover:text-rt-deep">Tentang</Link>
-              <Link to="/login" className="font-medium text-rt-ink2 hover:text-rt-deep">Masuk</Link>
+              <Link to="/about" className="font-medium text-rt-ink2 hover:text-rt-heading">Tentang</Link>
+              <Link to="/login" className="font-medium text-rt-ink2 hover:text-rt-heading">Masuk</Link>
             </nav>
           </div>
         </div>
